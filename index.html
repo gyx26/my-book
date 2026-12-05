@@ -58,7 +58,7 @@
 
   .sec-title{font-size:12px;font-weight:700;color:#7B8A9B;margin:1px 4px 7px;letter-spacing:.4px;}
 
-  .day-group{margin-bottom:10px;}
+  .day-group{margin-bottom:10px;scroll-margin-top:76px;}
   .day-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 5px;}
   .day-head .d{font-size:12px;font-weight:700;color:#7B8A9B;}
   .day-head .s{font-size:11px;color:#9AA8B8;}
@@ -90,7 +90,7 @@
          border-radius:11px;opacity:0;pointer-events:none;transition:all .2s;z-index:99;}
   .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
 
-  /* ===== 月份选择面板 ===== */
+  /* ===== 选择面板 ===== */
   .mask{position:fixed;inset:0;background:rgba(17,26,38,.42);opacity:0;
         pointer-events:none;transition:opacity .22s;z-index:60;}
   .mask.on{opacity:1;pointer-events:auto;}
@@ -100,6 +100,7 @@
     padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));
     transform:translateY(105%);transition:transform .26s cubic-bezier(.32,.72,.28,1);
     box-shadow:0 -6px 24px rgba(17,26,38,.16);
+    max-height:82vh;overflow-y:auto;
   }
   .sheet.on{transform:translateY(0);}
   .sheet .handle{width:36px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 12px;}
@@ -109,7 +110,8 @@
     font-size:15px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;
   }
   .sheet .yr button:disabled{opacity:.3;}
-  .sheet .yr .yl{font-size:15px;font-weight:800;color:#1B3A5C;letter-spacing:.5px;min-width:74px;text-align:center;}
+  .sheet .yr .yl{font-size:15px;font-weight:800;color:#1B3A5C;letter-spacing:.5px;min-width:88px;text-align:center;}
+
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
   .grid button{
     border:none;font-family:inherit;cursor:pointer;border-radius:11px;
@@ -119,7 +121,25 @@
   }
   .grid button.has{background:#EAF1FA;color:#2C6FAC;}
   .grid button.sel{background:#2C6FAC;color:#fff;box-shadow:0 3px 10px rgba(44,111,172,.32);}
-  .grid button .d{display:block;font-size:8.5px;font-weight:600;margin-top:3px;opacity:.75;letter-spacing:0;}
+  .grid button .d{display:block;font-size:8.5px;font-weight:600;margin-top:3px;opacity:.75;}
+
+  /* 日期网格 */
+  .wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;}
+  .wd span{text-align:center;font-size:10px;color:#A9B6C4;font-weight:600;line-height:16px;}
+  .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .dgrid .ph{display:block;height:40px;}
+  .dgrid button{
+    height:40px;padding:0;border:none;font-family:inherit;cursor:pointer;border-radius:10px;
+    background:#F4F7FB;color:#C2CDD9;font-size:13px;font-weight:700;position:relative;
+    transition:background .15s,color .15s;
+  }
+  .dgrid button.has{background:#EAF1FA;color:#2C6FAC;}
+  .dgrid button.has::after{
+    content:'';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
+    width:4px;height:4px;border-radius:50%;background:#2C6FAC;
+  }
+  .dgrid button.today{box-shadow:inset 0 0 0 1.5px #2C6FAC;}
+  .hint{text-align:center;font-size:10.5px;color:#B6C2D0;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -155,19 +175,34 @@
 
   <div class="footer">
     <div id="subline">数据加载中…</div>
-    <div class="ver">✓ 交互版 v2.3 · 点月份可快速跳转</div>
+    <div class="ver">✓ 交互版 v2.4 · 可跳转到指定日期</div>
   </div>
 </main>
 
 <div class="mask" id="mask"></div>
 <div class="sheet" id="sheet">
   <div class="handle"></div>
-  <div class="yr">
-    <button id="prevY">‹</button>
-    <div class="yl" id="yearLabel">—</div>
-    <button id="nextY">›</button>
+
+  <div id="viewMonth">
+    <div class="yr">
+      <button id="prevY">‹</button>
+      <div class="yl" id="yearLabel">—</div>
+      <button id="nextY">›</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="hint">点月份可继续选具体日期</div>
   </div>
-  <div class="grid" id="grid"></div>
+
+  <div id="viewDay" style="display:none">
+    <div class="yr">
+      <button id="backM">‹</button>
+      <div class="yl" id="dayTitle">—</div>
+      <div style="width:30px"></div>
+    </div>
+    <div class="wd" id="wdRow"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="hint">带圆点的日期有记账记录</div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -175,7 +210,7 @@
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:02", "totalRecords": 10}, "records": [{"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）"}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭"}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资"}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包"}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡"}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费"}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费"}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子"}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计"}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子"}]};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:07", "totalRecords": 10}, "records": [{"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）"}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭"}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资"}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包"}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡"}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费"}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费"}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子"}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计"}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子"}]};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -196,19 +231,29 @@
     toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1400);
   }
 
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function localToday(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+  }
+  function localMonth(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1);
+  }
+
   document.getElementById('subline').textContent =
     '数据截至 ' + (meta.updatedAt || '—') + ' · 共 ' + records.length + ' 条';
 
-  // ===== 按月分组 =====
-  var byMonth = {};
+  var byMonth = {}, dateSet = {}, dateAmt = {};
   records.forEach(function (r) {
     var m = r.date.slice(0,7);
     (byMonth[m] = byMonth[m] || []).push(r);
+    dateSet[r.date] = true;
+    dateAmt[r.date] = (dateAmt[r.date] || 0) + r.amount;
   });
-  var allMonths = Object.keys(byMonth).sort();          // 升序
+  var allMonths = Object.keys(byMonth).sort();
   var curIdx = allMonths.length - 1;
 
-  // 年份范围（覆盖数据年份，至少包含当前年）
   var nowY = new Date().getFullYear();
   var dataYears = allMonths.map(function (m) { return Number(m.slice(0,4)); });
   var minY = dataYears.length ? Math.min.apply(null, dataYears) : nowY;
@@ -216,6 +261,7 @@
   if (nowY > maxY) maxY = nowY;
   if (nowY < minY) minY = nowY;
   var sheetYear = maxY;
+  var dayMonth = null;
 
   function label(m) {
     var p = m.split('-');
@@ -232,22 +278,25 @@
     nextBtn.disabled = curIdx >= allMonths.length - 1;
   }
 
-  curBtn.onclick = function () { openSheet(); };
+  curBtn.onclick = openSheet;
   prevBtn.onclick = function () {
-    if (curIdx > 0) { curIdx--; cur = allMonths[curIdx]; syncBar(); render(); }
+    if (curIdx > 0) { curIdx--; cur = allMonths[curIdx]; syncBar(); render(); window.scrollTo({top:0}); }
   };
   nextBtn.onclick = function () {
-    if (curIdx < allMonths.length - 1) { curIdx++; cur = allMonths[curIdx]; syncBar(); render(); }
+    if (curIdx < allMonths.length - 1) { curIdx++; cur = allMonths[curIdx]; syncBar(); render(); window.scrollTo({top:0}); }
   };
 
-  // ===== 面板 =====
   var mask = document.getElementById('mask');
   var sheet = document.getElementById('sheet');
   var grid = document.getElementById('grid');
+  var dgrid = document.getElementById('dgrid');
   var yearLabel = document.getElementById('yearLabel');
+  var viewMonth = document.getElementById('viewMonth');
+  var viewDay = document.getElementById('viewDay');
 
   function openSheet() {
     sheetYear = cur ? Number(cur.slice(0,4)) : maxY;
+    showMonthView();
     drawGrid();
     mask.classList.add('on');
     sheet.classList.add('on');
@@ -255,6 +304,11 @@
   function closeSheet() {
     mask.classList.remove('on');
     sheet.classList.remove('on');
+  }
+  function showMonthView() {
+    viewMonth.style.display = '';
+    viewDay.style.display = 'none';
+    sheet.scrollTop = 0;
   }
   mask.onclick = closeSheet;
 
@@ -267,7 +321,7 @@
     for (var m = 1; m <= 12; m++) {
       var key = sheetYear + '-' + (m < 10 ? '0' + m : '' + m);
       var list = byMonth[key];
-      var cls = 'grid-cell';
+      var cls = '';
       if (list) cls += ' has';
       if (key === cur) cls += ' sel';
       var sub = '';
@@ -287,18 +341,59 @@
   document.getElementById('nextY').onclick = function () {
     if (sheetYear < maxY) { sheetYear++; drawGrid(); }
   };
+  document.getElementById('backM').onclick = showMonthView;
 
+  // 点月份 -> 进入日期视图
   grid.onclick = function (e) {
     var t = e.target.closest ? e.target.closest('button') : e.target;
     if (!t || !t.getAttribute) return;
     var m = t.getAttribute('data-m');
     if (!m) return;
-    var idx = allMonths.indexOf(m);
-    if (idx >= 0) { curIdx = idx; cur = m; }
-    else { cur = m; curIdx = -1; }   // 空月份也允许查看
+    openDays(m);
+  };
+
+  function openDays(ym) {
+    dayMonth = ym;
+    var p = ym.split('-');
+    document.getElementById('dayTitle').textContent = p[0] + '年' + Number(p[1]) + '月';
+    var y = Number(p[0]), mo = Number(p[1]);
+    var days = new Date(y, mo, 0).getDate();
+    var todayStr = localToday();
+
+    var html = '';
+    var firstDow = new Date(y, mo - 1, 1).getDay();
+    for (var b = 0; b < firstDow; b++) html += '<span class="ph"></span>';
+    for (var d = 1; d <= days; d++) {
+      var key = ym + '-' + (d < 10 ? '0' + d : '' + d);
+      var cls = '';
+      if (dateSet[key]) cls += ' has';
+      if (key === todayStr) cls += ' today';
+      html += '<button class="' + cls + '" data-d="' + key + '">' + d + '</button>';
+    }
+    dgrid.innerHTML = html;
+    viewMonth.style.display = 'none';
+    viewDay.style.display = '';
+    sheet.scrollTop = 0;
+  }
+
+  // 点日期 -> 跳转并定位
+  dgrid.onclick = function (e) {
+    var t = e.target.closest ? e.target.closest('button') : e.target;
+    if (!t || !t.getAttribute) return;
+    var key = t.getAttribute('data-d');
+    if (!key) return;
+    var ym = key.slice(0,7);
+    var idx = allMonths.indexOf(ym);
+    cur = ym;
+    curIdx = idx >= 0 ? idx : -1;
     syncBar();
     render();
     closeSheet();
+    setTimeout(function () {
+      var el = document.getElementById('day-' + key);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      else window.scrollTo({top:0, behavior:'smooth'});
+    }, 120);
   };
 
   function curRecords() { return byMonth[cur] || []; }
@@ -359,7 +454,7 @@
       if (sIn > 0) subs.push('收 ' + fmtShort(sIn));
       if (sOut > 0) subs.push('支 ' + fmtShort(sOut));
       var dp = curDate.split('-');
-      html += '<div class="day-group"><div class="day-head">' +
+      html += '<div class="day-group" id="day-' + curDate + '"><div class="day-head">' +
         '<div class="d">' + dp[1] + '月' + dp[2] + '日</div>' +
         '<div class="s">' + subs.join(' · ') + '</div></div>' + buf + '</div>';
       buf = '';
@@ -451,7 +546,7 @@
 
   window.addEventListener('resize', function () { render(); });
 
-  cur = allMonths[curIdx] || new Date().toISOString().slice(0,7);
+  cur = allMonths[curIdx] || localMonth();
   syncBar();
   render();
 })();
