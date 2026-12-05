@@ -167,11 +167,60 @@
   }
   .dgrid button.today{box-shadow:inset 0 0 0 1.5px #2C6FAC;}
   .hint{text-align:center;font-size:10.5px;color:#B6C2D0;margin-top:10px;}
+
+  /* ===== 页面切换 ===== */
+  .hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .tabs{display:flex;gap:3px;background:rgba(255,255,255,.16);padding:3px;border-radius:14px;flex:none;}
+  .tabs .tab{border:none;background:transparent;color:rgba(255,255,255,.78);font-family:inherit;
+    font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:11px;cursor:pointer;transition:all .18s;}
+  .tabs .tab.on{background:#fff;color:#1B3A5C;font-weight:700;}
+  body.hm .monthbar{display:none;}
+  body.hm header{padding-bottom:13px;}
+  body.hm .sheet,body.hm .mask{display:none;}
+
+  /* ===== 鸿蒙装机量 ===== */
+  .hero{background:linear-gradient(135deg,#1B3A5C,#2C6FAC);color:#fff;border-radius:16px;
+    padding:16px 16px 14px;margin-bottom:9px;box-shadow:0 4px 16px rgba(27,58,92,.18);}
+  .hero .lb{font-size:11px;opacity:.82;letter-spacing:.5px;}
+  .hero .big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:3px 0 0;line-height:1.1;}
+  .hero .big em{font-size:14px;font-weight:700;font-style:normal;margin-left:4px;opacity:.9;}
+  .hero .sub{font-size:10.5px;opacity:.78;margin-top:7px;line-height:1.5;}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;}
+  .kpi{background:#fff;border-radius:13px;padding:11px 12px;box-shadow:0 1px 5px rgba(31,42,55,.05);}
+  .kpi .l{font-size:10px;color:#9AA8B8;margin-bottom:3px;}
+  .kpi .v{font-size:17px;font-weight:800;color:#1B3A5C;letter-spacing:-.3px;}
+  .kpi .v small{font-size:10px;font-weight:600;color:#8A99AA;margin-left:2px;}
+  .bars{background:#fff;border-radius:14px;padding:13px 13px 6px;margin-bottom:9px;
+    box-shadow:0 1px 5px rgba(31,42,55,.05);}
+  .bar-row{margin-bottom:10px;}
+  .bar-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;}
+  .bar-top .n{color:#4A5A6B;font-weight:600;}
+  .bar-top .p{color:#1F2A37;font-weight:700;}
+  .bar-bg{height:7px;border-radius:4px;background:#EEF2F7;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#2C6FAC,#4C93D8);}
+  .bar-fill.g2{background:linear-gradient(90deg,#7FA8CE,#A9C6E0);}
+  .bar-fill.g3{background:#C3D5E6;}
+  .tl{background:#fff;border-radius:14px;padding:13px 13px 4px;margin-bottom:9px;
+    box-shadow:0 1px 5px rgba(31,42,55,.05);}
+  .tl-item{position:relative;padding:0 0 12px 18px;}
+  .tl-item:before{content:'';position:absolute;left:3px;top:4px;width:7px;height:7px;border-radius:50%;
+    background:#2C6FAC;box-shadow:0 0 0 3px #EAF1FA;}
+  .tl-item:after{content:'';position:absolute;left:6px;top:13px;bottom:0;width:1px;background:#E3EAF2;}
+  .tl-item:last-child:after{display:none;}
+  .tl-item .dt{font-size:10.5px;color:#8A99AA;font-weight:600;}
+  .tl-item .tx{font-size:12px;color:#1F2A37;font-weight:600;margin-top:1px;}
+  .src{font-size:10px;color:#A9B6C4;line-height:1.65;padding:2px 4px 8px;}
 </style>
 </head>
 <body>
 <header>
-  <h1>小艺自动记账</h1>
+  <div class="hd-top">
+    <h1>小艺自动记账</h1>
+    <div class="tabs">
+      <button class="tab on" data-page="ledger">记账</button>
+      <button class="tab" data-page="harmony">装机量</button>
+    </div>
+  </div>
   <div class="monthbar">
     <button class="nav" id="prevM" aria-label="上个月">‹</button>
     <button class="cur" id="curM">—</button>
@@ -199,7 +248,57 @@
 
 
   <div class="footer">
-    <div class="ver">✓ 交互版 v3.7</div>
+    <div class="ver">✓ 交互版 v3.8</div>
+  </div>
+</main>
+
+<main id="pageHarmony" hidden>
+  <div class="hero">
+    <div class="lb">鸿蒙 HarmonyOS 终端设备数</div>
+    <div class="big">1.03<em>亿台</em></div>
+    <div class="sub">含 HarmonyOS 5 / 6 / 7 的手机、平板与电脑<br>截至 2026-12-02 · 华为官方数据</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">注册开发者</div><div class="v">1200<small>万+</small></div></div>
+    <div class="kpi"><div class="l">应用与元服务</div><div class="v">46<small>万+</small></div></div>
+    <div class="kpi"><div class="l">全球操作系统</div><div class="v">第 3<small>大</small></div></div>
+    <div class="kpi"><div class="l">中国手机 OS 份额</div><div class="v">19<small>%</small></div></div>
+  </div>
+
+  <div class="bars">
+    <div class="sec-title" style="margin:0 0 9px;">系统版本占比</div>
+    <div class="bar-row">
+      <div class="bar-top"><span class="n">HarmonyOS 7</span><span class="p">82.21%</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:82.21%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-top"><span class="n">HarmonyOS 6.1</span><span class="p">16.23%</span></div>
+      <div class="bar-bg"><div class="bar-fill g2" style="width:16.23%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-top"><span class="n">HarmonyOS 6.0</span><span class="p">1.34%</span></div>
+      <div class="bar-bg"><div class="bar-fill g3" style="width:8%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-top"><span class="n">HarmonyOS 5.x</span><span class="p">0.22%</span></div>
+      <div class="bar-bg"><div class="bar-fill g3" style="width:3%"></div></div>
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="sec-title" style="margin:0 0 9px;">装机里程碑</div>
+    <div class="tl-item"><div class="dt">2024-10</div><div class="tx">原生鸿蒙 HarmonyOS 5 正式发布</div></div>
+    <div class="tl-item"><div class="dt">2025-07</div><div class="tx">鸿蒙 5 终端突破 1000 万台</div></div>
+    <div class="tl-item"><div class="dt">2025-12</div><div class="tx">鸿蒙 5 / 6 终端突破 3200 万台</div></div>
+    <div class="tl-item"><div class="dt">2026-01</div><div class="tx">装机量达到 4000 万台</div></div>
+    <div class="tl-item"><div class="dt">2026-06</div><div class="tx">HarmonyOS 6 设备突破 6600 万台</div></div>
+    <div class="tl-item"><div class="dt">2026-11-16</div><div class="tx">装机量正式破 1 亿台，用时 883 天</div></div>
+    <div class="tl-item"><div class="dt">2026-12-02</div><div class="tx">终端设备数达 1.03 亿台</div></div>
+  </div>
+
+  <div class="src">
+    数据来源：华为官方、华为开发者官网（版本占比截至 2026-11-15，约每 15 天更新）、第三方机构统计。不同口径的装机量数字可能存在差异。
   </div>
 </main>
 
@@ -232,7 +331,7 @@
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:48", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:52", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -616,6 +715,26 @@
 
 
   window.addEventListener('resize', function () { render(); });
+
+  // ---- 页面切换 ----
+  var tabs = document.querySelectorAll('.tabs .tab');
+  var pgLedger = document.querySelector('main');
+  var pgHarmony = document.getElementById('pageHarmony');
+  function switchPage(name) {
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-page') === name);
+    }
+    var hm = name === 'harmony';
+    pgLedger.hidden = hm;
+    pgHarmony.hidden = !hm;
+    document.body.classList.toggle('hm', hm);
+    window.scrollTo(0, 0);
+  }
+  for (var ti = 0; ti < tabs.length; ti++) {
+    tabs[ti].addEventListener('click', function () {
+      switchPage(this.getAttribute('data-page'));
+    });
+  }
 
   cur = allMonths[curIdx] || localMonth();
   syncBar();
