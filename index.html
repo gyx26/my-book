@@ -59,9 +59,14 @@
   .sec-title{font-size:12px;font-weight:700;color:#7B8A9B;margin:1px 4px 7px;letter-spacing:.4px;}
 
   .day-group{margin-bottom:10px;scroll-margin-top:76px;}
-  .day-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 5px;}
+  .day-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 5px;cursor:pointer;}
   .day-head .d{font-size:12px;font-weight:700;color:#7B8A9B;}
-  .day-head .s{font-size:11px;color:#9AA8B8;}
+  .day-head .d .cnt{font-size:10px;color:#B6C2D0;font-weight:600;margin-left:6px;}
+  .day-head .s{font-size:11px;color:#9AA8B8;display:flex;align-items:center;gap:5px;}
+  .day-head .arw{display:inline-block;font-size:12px;color:#B6C2D0;transform:rotate(90deg);
+        transition:transform .2s;line-height:1;}
+  .day-group.collapsed .day-head .arw{transform:rotate(0deg);}
+  .day-group.collapsed .day-body{display:none;}
   .item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:11px;
         padding:9px 12px;margin-bottom:5px;box-shadow:0 1px 5px rgba(31,42,55,.05);}
   .item .ico{width:31px;height:31px;border-radius:9px;display:flex;align-items:center;
@@ -194,7 +199,7 @@
   </div>
 
   <div class="footer">
-    <div class="ver">✓ 交互版 v3.3</div>
+    <div class="ver">✓ 交互版 v3.4</div>
   </div>
 </main>
 
@@ -227,7 +232,7 @@
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:31", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:33", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -425,7 +430,7 @@
     var hasRec = !!dateSet[key];
     setTimeout(function () {
       var el = document.getElementById('day-' + key);
-      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      if (el) { el.classList.remove('collapsed'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
       else window.scrollTo({top:0, behavior:'smooth'});
     }, 120);
     if (!hasRec) toast('这天没有记账');
@@ -518,7 +523,7 @@
 
     var sorted = list.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
     var html = '';
-    var curDate = '', sIn = 0, sOut = 0, buf = '';
+    var curDate = '', sIn = 0, sOut = 0, buf = '', dayCnt = 0, firstDay = true;
 
     function flushDay() {
       if (!curDate) return;
@@ -526,10 +531,12 @@
       if (sIn > 0) subs.push('收 ' + fmtShort(sIn));
       if (sOut > 0) subs.push('支 ' + fmtShort(sOut));
       var dp = curDate.split('-');
-      html += '<div class="day-group" id="day-' + curDate + '"><div class="day-head">' +
-        '<div class="d">' + dp[1] + '月' + dp[2] + '日</div>' +
-        '<div class="s">' + subs.join(' · ') + '</div></div>' + buf + '</div>';
-      buf = '';
+      html += '<div class="day-group collapsed" id="day-' + curDate + '">' +
+        '<div class="day-head" data-day="' + curDate + '">' +
+        '<div class="d">' + dp[1] + '月' + dp[2] + '日<span class="cnt">' + dayCnt + ' 笔</span></div>' +
+        '<div class="s">' + subs.join(' · ') + '<span class="arw">›</span></div></div>' +
+        '<div class="day-body">' + buf + '</div></div>';
+      buf = ''; dayCnt = 0;
     }
 
     for (var n = 0; n < sorted.length; n++) {
@@ -540,6 +547,7 @@
       }
       var isIn = it.type === '收入';
       if (isIn) sIn += it.amount; else sOut += it.amount;
+      dayCnt++;
       buf += '<div class="item">' +
         '<div class="ico' + (isIn ? ' in' : '') + '">' + (isIn ? '收' : '支') + '</div>' +
         '<div class="mid"><div class="t">' + it.cat + '</div>' +
@@ -551,6 +559,12 @@
     flushDay();
 
     box.innerHTML = html;
+    box.onclick = function (e) {
+      var h = e.target.closest ? e.target.closest('.day-head') : null;
+      if (!h) return;
+      var g = h.parentNode;
+      g.classList.toggle('collapsed');
+    };
     syncMonthSumSel();
   }
 
