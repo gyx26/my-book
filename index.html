@@ -17,18 +17,24 @@
     padding:13px 16px 0;
   }
   header h1{margin:0;font-size:16px;font-weight:700;letter-spacing:1px;}
-  .months{
-    display:flex;gap:7px;overflow-x:auto;padding:10px 0 11px;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+
+  .monthbar{
+    display:flex;align-items:center;justify-content:center;gap:16px;
+    padding:9px 0 12px;
   }
-  .months::-webkit-scrollbar{display:none;}
-  .months button{
-    flex:none;border:none;border-radius:18px;padding:6px 13px;font-size:12px;
-    font-family:inherit;font-weight:600;cursor:pointer;
-    background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);
-    transition:background .18s,color .18s;
+  .monthbar button{border:none;font-family:inherit;cursor:pointer;}
+  .monthbar .nav{
+    width:28px;height:28px;border-radius:50%;font-size:15px;line-height:1;
+    background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;
+    transition:opacity .15s;
   }
-  .months button.sel{background:#fff;color:#1B3A5C;}
+  .monthbar .nav:disabled{opacity:.25;}
+  .monthbar .cur{
+    background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:700;
+    padding:7px 18px;border-radius:16px;letter-spacing:.5px;
+    transition:background .18s;
+  }
+  .monthbar .cur:active{background:rgba(255,255,255,.28);}
 
   main{padding:11px 12px 0;}
   .card{background:#fff;border-radius:14px;padding:12px;margin-bottom:9px;
@@ -83,12 +89,47 @@
          background:rgba(31,42,55,.9);color:#fff;font-size:13px;padding:10px 18px;
          border-radius:11px;opacity:0;pointer-events:none;transition:all .2s;z-index:99;}
   .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
+  /* ===== 月份选择面板 ===== */
+  .mask{position:fixed;inset:0;background:rgba(17,26,38,.42);opacity:0;
+        pointer-events:none;transition:opacity .22s;z-index:60;}
+  .mask.on{opacity:1;pointer-events:auto;}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:61;
+    background:#fff;border-radius:18px 18px 0 0;
+    padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));
+    transform:translateY(105%);transition:transform .26s cubic-bezier(.32,.72,.28,1);
+    box-shadow:0 -6px 24px rgba(17,26,38,.16);
+  }
+  .sheet.on{transform:translateY(0);}
+  .sheet .handle{width:36px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 12px;}
+  .sheet .yr{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:14px;}
+  .sheet .yr button{
+    width:30px;height:30px;border-radius:50%;border:none;background:#F1F5FA;color:#5A6B7D;
+    font-size:15px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .sheet .yr button:disabled{opacity:.3;}
+  .sheet .yr .yl{font-size:15px;font-weight:800;color:#1B3A5C;letter-spacing:.5px;min-width:74px;text-align:center;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+  .grid button{
+    border:none;font-family:inherit;cursor:pointer;border-radius:11px;
+    padding:12px 0 10px;font-size:13px;font-weight:700;
+    background:#F4F7FB;color:#B6C2D0;position:relative;
+    transition:background .15s,color .15s;
+  }
+  .grid button.has{background:#EAF1FA;color:#2C6FAC;}
+  .grid button.sel{background:#2C6FAC;color:#fff;box-shadow:0 3px 10px rgba(44,111,172,.32);}
+  .grid button .d{display:block;font-size:8.5px;font-weight:600;margin-top:3px;opacity:.75;letter-spacing:0;}
 </style>
 </head>
 <body>
 <header>
   <h1>随手记</h1>
-  <div class="months" id="months"></div>
+  <div class="monthbar">
+    <button class="nav" id="prevM" aria-label="上个月">‹</button>
+    <button class="cur" id="curM">—</button>
+    <button class="nav" id="nextM" aria-label="下个月">›</button>
+  </div>
 </header>
 
 <main>
@@ -114,16 +155,27 @@
 
   <div class="footer">
     <div id="subline">数据加载中…</div>
-    <div class="ver">✓ 交互版 v2.2 · 可点击切换月份</div>
+    <div class="ver">✓ 交互版 v2.3 · 点月份可快速跳转</div>
   </div>
 </main>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="handle"></div>
+  <div class="yr">
+    <button id="prevY">‹</button>
+    <div class="yl" id="yearLabel">—</div>
+    <button id="nextY">›</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 01:51", "totalRecords": 10}, "records": [{"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）"}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭"}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资"}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包"}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡"}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费"}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费"}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子"}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计"}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子"}]};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:02", "totalRecords": 10}, "records": [{"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）"}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭"}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资"}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包"}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡"}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费"}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费"}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子"}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计"}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子"}]};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -147,36 +199,107 @@
   document.getElementById('subline').textContent =
     '数据截至 ' + (meta.updatedAt || '—') + ' · 共 ' + records.length + ' 条';
 
+  // ===== 按月分组 =====
   var byMonth = {};
   records.forEach(function (r) {
     var m = r.date.slice(0,7);
     (byMonth[m] = byMonth[m] || []).push(r);
   });
-  var months = Object.keys(byMonth).sort().reverse();
-  if (!months.length) months = [new Date().toISOString().slice(0,7)];
+  var allMonths = Object.keys(byMonth).sort();          // 升序
+  var curIdx = allMonths.length - 1;
 
-  var monthBox = document.getElementById('months');
-  var mhtml = '';
-  months.forEach(function (m) {
+  // 年份范围（覆盖数据年份，至少包含当前年）
+  var nowY = new Date().getFullYear();
+  var dataYears = allMonths.map(function (m) { return Number(m.slice(0,4)); });
+  var minY = dataYears.length ? Math.min.apply(null, dataYears) : nowY;
+  var maxY = dataYears.length ? Math.max.apply(null, dataYears) : nowY;
+  if (nowY > maxY) maxY = nowY;
+  if (nowY < minY) minY = nowY;
+  var sheetYear = maxY;
+
+  function label(m) {
     var p = m.split('-');
-    mhtml += '<button data-m="' + m + '">' + p[0] + '年' + Number(p[1]) + '月</button>';
-  });
-  monthBox.innerHTML = mhtml;
-  monthBox.addEventListener('click', function (e) {
-    var t = e.target;
-    if (t.tagName !== 'BUTTON') return;
-    var m = t.getAttribute('data-m');
-    if (!m || m === cur) return;
-    cur = m;
-    syncBtns();
-    render();
-  });
-  function syncBtns() {
-    var kids = monthBox.children;
-    for (var i = 0; i < kids.length; i++) {
-      kids[i].className = (kids[i].getAttribute('data-m') === cur) ? 'sel' : '';
-    }
+    return p[0] + '年' + Number(p[1]) + '月';
   }
+
+  var curBtn = document.getElementById('curM');
+  var prevBtn = document.getElementById('prevM');
+  var nextBtn = document.getElementById('nextM');
+
+  function syncBar() {
+    curBtn.textContent = cur ? label(cur) : '—';
+    prevBtn.disabled = curIdx <= 0;
+    nextBtn.disabled = curIdx >= allMonths.length - 1;
+  }
+
+  curBtn.onclick = function () { openSheet(); };
+  prevBtn.onclick = function () {
+    if (curIdx > 0) { curIdx--; cur = allMonths[curIdx]; syncBar(); render(); }
+  };
+  nextBtn.onclick = function () {
+    if (curIdx < allMonths.length - 1) { curIdx++; cur = allMonths[curIdx]; syncBar(); render(); }
+  };
+
+  // ===== 面板 =====
+  var mask = document.getElementById('mask');
+  var sheet = document.getElementById('sheet');
+  var grid = document.getElementById('grid');
+  var yearLabel = document.getElementById('yearLabel');
+
+  function openSheet() {
+    sheetYear = cur ? Number(cur.slice(0,4)) : maxY;
+    drawGrid();
+    mask.classList.add('on');
+    sheet.classList.add('on');
+  }
+  function closeSheet() {
+    mask.classList.remove('on');
+    sheet.classList.remove('on');
+  }
+  mask.onclick = closeSheet;
+
+  function drawGrid() {
+    yearLabel.textContent = sheetYear + '年';
+    document.getElementById('prevY').disabled = sheetYear <= minY;
+    document.getElementById('nextY').disabled = sheetYear >= maxY;
+
+    var html = '';
+    for (var m = 1; m <= 12; m++) {
+      var key = sheetYear + '-' + (m < 10 ? '0' + m : '' + m);
+      var list = byMonth[key];
+      var cls = 'grid-cell';
+      if (list) cls += ' has';
+      if (key === cur) cls += ' sel';
+      var sub = '';
+      if (list) {
+        var out = 0;
+        list.forEach(function (r) { if (r.type !== '收入') out += r.amount; });
+        sub = '<span class="d">' + (out > 0 ? fmtShort(out) : '有记录') + '</span>';
+      }
+      html += '<button class="' + cls + '" data-m="' + key + '">' + m + '月' + sub + '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  document.getElementById('prevY').onclick = function () {
+    if (sheetYear > minY) { sheetYear--; drawGrid(); }
+  };
+  document.getElementById('nextY').onclick = function () {
+    if (sheetYear < maxY) { sheetYear++; drawGrid(); }
+  };
+
+  grid.onclick = function (e) {
+    var t = e.target.closest ? e.target.closest('button') : e.target;
+    if (!t || !t.getAttribute) return;
+    var m = t.getAttribute('data-m');
+    if (!m) return;
+    var idx = allMonths.indexOf(m);
+    if (idx >= 0) { curIdx = idx; cur = m; }
+    else { cur = m; curIdx = -1; }   // 空月份也允许查看
+    syncBar();
+    render();
+    closeSheet();
+  };
 
   function curRecords() { return byMonth[cur] || []; }
 
@@ -328,8 +451,8 @@
 
   window.addEventListener('resize', function () { render(); });
 
-  cur = months[0];
-  syncBtns();
+  cur = allMonths[curIdx] || new Date().toISOString().slice(0,7);
+  syncBar();
   render();
 })();
 </script>
