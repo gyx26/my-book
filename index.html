@@ -78,6 +78,21 @@
   .item .amt.out{color:#C62828;} .item .amt.in{color:#2E7D32;}
 
   .empty{text-align:center;color:#A9B6C4;font-size:12.5px;padding:34px 0;}
+
+  .msum-title{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;}
+  .msum-title .t{font-size:12px;font-weight:700;color:#7B8A9B;letter-spacing:.4px;}
+  .msum-title .c{font-size:10.5px;color:#B6C2D0;}
+  .mrow{display:flex;align-items:center;gap:4px;padding:8px 4px;border-radius:9px;cursor:pointer;
+        border-bottom:1px solid #F3F7FB;transition:background .15s;}
+  .mrow:last-child{border-bottom:none;}
+  .mrow:active{background:#F7FAFD;}
+  .mrow.sel{background:#F2F7FD;}
+  .mrow .m{font-size:11.5px;font-weight:700;color:#1B3A5C;width:72px;flex:none;letter-spacing:-.2px;}
+  .mrow .num{flex:1;text-align:right;font-size:11px;font-weight:700;letter-spacing:-.2px;}
+  .mrow .num.inc{color:#2E7D32;}
+  .mrow .num.exp{color:#C62828;}
+  .mrow .num.bal{color:#5A6B7D;}
+  .mrow .num.bal.neg{color:#C62828;}
   .toolbar{display:flex;gap:8px;margin-top:2px;}
   .toolbar button{
     flex:1;border:1.5px solid #E3EAF2;background:#fff;color:#5A6B7D;border-radius:11px;
@@ -172,6 +187,14 @@
   <div class="sec-title" id="detailTitle">明细</div>
   <div id="listBox"></div>
 
+  <div class="card" id="monthSumCard">
+    <div class="msum-title">
+      <span class="t">月度汇总</span>
+      <span class="c" id="msumCount"></span>
+    </div>
+    <div id="monthSum"></div>
+  </div>
+
   <div class="toolbar">
     <button id="exportBtn">导出本期 CSV</button>
   </div>
@@ -179,7 +202,7 @@
   <div class="footer">
     <div id="subline">数据加载中…</div>
     <div class="tip">点月份可跳转到指定日期 · 带圆点的日期有记账记录</div>
-    <div class="ver">✓ 交互版 v2.7 · 可跳转到指定日期</div>
+    <div class="ver">✓ 交互版 v2.8 · 可跳转到指定日期</div>
   </div>
 </main>
 
@@ -212,7 +235,7 @@
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:18", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:19", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -224,6 +247,11 @@
     var v = Number(n);
     if (Math.abs(v) >= 10000) return '¥' + (v/10000).toFixed(1) + '万';
     return '¥' + v.toLocaleString('zh-CN', {maximumFractionDigits:2});
+  }
+  function fmtNum(n) {
+    var v = Number(n);
+    if (Math.abs(v) >= 10000) return (v/10000).toFixed(1) + '万';
+    return v.toLocaleString('zh-CN', {maximumFractionDigits:2});
   }
   var toastTimer = null;
   function toast(m) {
@@ -244,7 +272,7 @@
   }
 
   document.getElementById('subline').textContent =
-    '数据截至 ' + (meta.updatedAt || '—') + ' · 共 ' + records.length + ' 条';
+    '数据截至 ' + (meta.updatedAt || '—');
 
   var byMonth = {}, dateSet = {}, dateAmt = {};
   records.forEach(function (r) {
@@ -398,6 +426,47 @@
     }, 120);
   };
 
+  function buildMonthSum() {
+    var ms = document.getElementById('monthSum');
+    var html = '';
+    allMonths.slice().reverse().forEach(function (m) {
+      var list = byMonth[m] || [];
+      var inc = 0, exp = 0;
+      list.forEach(function (r) { if (r.type === '收入') inc += r.amount; else exp += r.amount; });
+      var bal = inc - exp;
+      var p = m.split('-');
+      html += '<div class="mrow" data-m="' + m + '">' +
+        '<span class="m">' + p[0] + '.' + Number(p[1]) + '</span>' +
+        '<span class="num inc">' + (inc > 0 ? '+' + fmtNum(inc) : '—') + '</span>' +
+        '<span class="num exp">' + (exp > 0 ? '-' + fmtNum(exp) : '—') + '</span>' +
+        '<span class="num bal' + (bal < 0 ? ' neg' : '') + '">' +
+        (bal < 0 ? '-' : '') + fmtNum(Math.abs(bal)) + '</span>' +
+        '</div>';
+    });
+    ms.innerHTML = html;
+    document.getElementById('msumCount').textContent = '共 ' + records.length + ' 条';
+    ms.onclick = function (e) {
+      var t = e.target.closest ? e.target.closest('.mrow') : null;
+      if (!t) return;
+      var m = t.getAttribute('data-m');
+      var idx = allMonths.indexOf(m);
+      if (idx < 0) return;
+      cur = m; curIdx = idx;
+      syncBar(); render();
+      window.scrollTo({top:0, behavior:'smooth'});
+    };
+    syncMonthSumSel();
+  }
+
+  function syncMonthSumSel() {
+    var box = document.getElementById('monthSum');
+    if (!box) return;
+    var kids = box.children;
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].className = 'mrow' + (kids[i].getAttribute('data-m') === cur ? ' sel' : '');
+    }
+  }
+
   function curRecords() { return byMonth[cur] || []; }
 
   function render() {
@@ -481,6 +550,7 @@
     flushDay();
 
     box.innerHTML = html;
+    syncMonthSumSel();
   }
 
   function drawPie(cats, total) {
@@ -551,6 +621,7 @@
 
   cur = allMonths[curIdx] || localMonth();
   syncBar();
+  buildMonthSum();
   render();
 })();
 </script>
