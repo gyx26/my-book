@@ -10,7 +10,7 @@
   html,body{margin:0;padding:0;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans","PingFang SC","Microsoft YaHei",sans-serif;
-    background:#F2F5F9;color:#1F2A37;padding-bottom:24px;
+    background:#F2F5F9;color:#1F2A37;padding-bottom:74px;
   }
   header{
     background:linear-gradient(135deg,#1B3A5C,#2C6FAC);color:#fff;
@@ -169,13 +169,41 @@
   .hint{text-align:center;font-size:10.5px;color:#B6C2D0;margin-top:10px;}
 
   /* ===== 页面切换 ===== */
-  .hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .tabs{display:flex;gap:3px;background:rgba(255,255,255,.16);padding:3px;border-radius:14px;flex:none;}
-  .tabs .tab{border:none;background:transparent;color:rgba(255,255,255,.78);font-family:inherit;
-    font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:11px;cursor:pointer;transition:all .18s;}
-  .tabs .tab.on{background:#fff;color:#1B3A5C;font-weight:700;}
-  body.hm .monthbar{display:none;}
-  body.hm header{padding-bottom:13px;}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;
+    background:rgba(255,255,255,.97);border-top:1px solid #E6ECF3;
+    box-shadow:0 -2px 14px rgba(31,42,55,.06);
+    padding:5px 0 calc(5px + env(safe-area-inset-bottom));}
+  .tabbar .tb{flex:1;border:none;background:none;font-family:inherit;display:flex;
+    flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;
+    color:#9AA8B8;font-size:10.5px;font-weight:600;transition:color .18s;}
+  .tabbar .tb svg{width:21px;height:21px;stroke:currentColor;fill:none;
+    stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .tabbar .tb.on{color:#2C6FAC;font-weight:700;}
+  body.hm .monthbar,body.gd .monthbar{display:none;}
+  body.hm header,body.gd header{padding-bottom:13px;}
+  body.hm .sheet,body.hm .mask,body.gd .sheet,body.gd .mask{display:none;}
+
+  /* ===== 金价 ===== */
+  .gold-hero{background:linear-gradient(135deg,#8A6A1F,#C9A227);color:#fff;border-radius:16px;
+    padding:16px 16px 14px;margin-bottom:9px;box-shadow:0 4px 16px rgba(138,106,31,.20);}
+  .gold-hero .lb{font-size:11px;opacity:.85;letter-spacing:.5px;}
+  .gold-hero .big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:3px 0 0;line-height:1.1;}
+  .gold-hero .big em{font-size:14px;font-weight:700;font-style:normal;margin-left:4px;opacity:.9;}
+  .gold-hero .sub{font-size:10.5px;opacity:.8;margin-top:7px;}
+  .chg{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:9px;
+    margin-top:8px;background:rgba(255,255,255,.2);color:#fff;}
+  .chart-card{background:#fff;border-radius:14px;padding:12px 10px 6px;margin-bottom:9px;
+    box-shadow:0 1px 5px rgba(31,42,55,.05);}
+  .chart-card svg{display:block;width:100%;height:auto;}
+  .grow{display:flex;align-items:center;justify-content:space-between;
+    background:#fff;border-radius:11px;padding:10px 12px;margin-bottom:5px;
+    box-shadow:0 1px 5px rgba(31,42,55,.05);}
+  .grow .gd{font-size:12px;font-weight:600;color:#4A5A6B;}
+  .grow .gd span{font-size:10px;color:#B6C2D0;margin-left:6px;font-weight:600;}
+  .grow .gr{display:flex;align-items:center;gap:10px;}
+  .grow .gv{font-size:14px;font-weight:800;color:#1F2A37;letter-spacing:-.2px;}
+  .grow .gc{font-size:10.5px;font-weight:700;width:62px;text-align:right;}
+  .up{color:#C62828;} .down{color:#2E7D32;} .flat{color:#9AA8B8;}
   body.hm .sheet,body.hm .mask{display:none;}
 
   /* ===== 鸿蒙装机量 ===== */
@@ -214,13 +242,7 @@
 </head>
 <body>
 <header>
-  <div class="hd-top">
-    <h1>小艺自动记账</h1>
-    <div class="tabs">
-      <button class="tab on" data-page="ledger">记账</button>
-      <button class="tab" data-page="harmony">装机量</button>
-    </div>
-  </div>
+  <h1>小艺自动记账</h1>
   <div class="monthbar">
     <button class="nav" id="prevM" aria-label="上个月">‹</button>
     <button class="cur" id="curM">—</button>
@@ -302,6 +324,42 @@
   </div>
 </main>
 
+<main id="pageGold" hidden>
+  <div class="gold-hero">
+    <div class="lb">上海金交所 Au99.99 收盘价</div>
+    <div class="big" id="goldPrice">—<em>元/克</em></div>
+    <div class="chg" id="goldChg">—</div>
+    <div class="sub" id="goldSub">—</div>
+  </div>
+
+  <div class="chart-card">
+    <div class="sec-title" style="margin:0 2px 6px;" id="goldChartTitle">本月走势</div>
+    <svg id="goldChart" viewBox="0 0 320 130" preserveAspectRatio="none"></svg>
+  </div>
+
+  <div class="sec-title" id="goldListTitle">每日金价</div>
+  <div id="goldList"></div>
+
+  <div class="src">
+    数据来源：上海黄金交易所 Au99.99 日收盘价（官方延时行情），单位人民币元/克，每日 09:00 自动更新。
+  </div>
+</main>
+
+<nav class="tabbar">
+  <button class="tb on" data-page="ledger">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <span>记账</span>
+  </button>
+  <button class="tb" data-page="harmony">
+    <svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>
+    <span>装机量</span>
+  </button>
+  <button class="tb" data-page="gold">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/></svg>
+    <span>金价</span>
+  </button>
+</nav>
+
 <div class="mask" id="mask"></div>
 <div class="sheet" id="sheet">
   <div class="handle"></div>
@@ -331,7 +389,7 @@
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:52", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}]};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 02:55", "totalRecords": 11}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r10", "date": "2026-12-05", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-12-05", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}], "gold": {"month": "2026-12", "updated": "2026-12-04", "points": [{"d": "12-01", "close": 779.99}, {"d": "12-02", "close": 773.8}, {"d": "12-03", "close": 786.0}, {"d": "12-04", "close": 782.49}]}};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -716,20 +774,98 @@
 
   window.addEventListener('resize', function () { render(); });
 
+  // ---- 金价页 ----
+  var gold = (BUILTIN && BUILTIN.gold) ? BUILTIN.gold : {points: []};
+
+  function renderGold() {
+    var pts = (gold.points || []).slice();
+    if (!pts.length) {
+      document.getElementById('goldPrice').innerHTML = '暂无数据<em></em>';
+      document.getElementById('goldSub').textContent = '等待每日 09:00 自动更新';
+      return;
+    }
+    var last = pts[pts.length - 1];
+    var prev = pts.length > 1 ? pts[pts.length - 2] : null;
+    document.getElementById('goldPrice').innerHTML =
+      Number(last.close).toFixed(2) + '<em>元/克</em>';
+
+    var chgEl = document.getElementById('goldChg');
+    if (prev) {
+      var diff = last.close - prev.close;
+      var pct = prev.close ? diff / prev.close * 100 : 0;
+      var sign = diff > 0 ? '+' : '';
+      chgEl.textContent = sign + diff.toFixed(2) + '  ' + sign + pct.toFixed(2) + '%';
+    } else {
+      chgEl.textContent = '首日数据';
+    }
+    document.getElementById('goldSub').textContent =
+      '更新至 ' + (gold.updated || last.d) + ' · 共 ' + pts.length + ' 个交易日';
+
+    // 折线图
+    var W = 320, H = 130, PL = 8, PR = 8, PT = 14, PB = 22;
+    var vals = pts.map(function (p) { return p.close; });
+    var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
+    var span = (mx - mn) || 1;
+    var iw = W - PL - PR, ih = H - PT - PB;
+    function X(i) { return PL + (pts.length === 1 ? iw / 2 : iw * i / (pts.length - 1)); }
+    function Y(v) { return PT + ih * (1 - (v - mn) / span); }
+
+    var line = [], area = [];
+    for (var i = 0; i < pts.length; i++) {
+      line.push(X(i).toFixed(1) + ',' + Y(pts[i].close).toFixed(1));
+    }
+    area = line.join(' ') + ' ' + X(pts.length - 1).toFixed(1) + ',' + (PT + ih) + ' ' + X(0).toFixed(1) + ',' + (PT + ih);
+
+    var svg = '';
+    svg += '<defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#C9A227" stop-opacity=".28"/>' +
+      '<stop offset="100%" stop-color="#C9A227" stop-opacity="0"/></linearGradient></defs>';
+    svg += '<polygon points="' + area + '" fill="url(#gg)"/>';
+    svg += '<polyline points="' + line.join(' ') + '" fill="none" stroke="#C9A227" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    for (var j = 0; j < pts.length; j++) {
+      svg += '<circle cx="' + X(j).toFixed(1) + '" cy="' + Y(pts[j].close).toFixed(1) + '" r="' + (j === pts.length - 1 ? 3.2 : 2) + '" fill="' + (j === pts.length - 1 ? '#8A6A1F' : '#fff') + '" stroke="#C9A227" stroke-width="1.6"/>';
+    }
+    // 最高/最低标注
+    svg += '<text x="' + (PL + 1) + '" y="' + (PT - 4) + '" font-size="8" fill="#B6C2D0">' + mx.toFixed(2) + '</text>';
+    svg += '<text x="' + (PL + 1) + '" y="' + (H - 6) + '" font-size="8" fill="#B6C2D0">' + mn.toFixed(2) + '</text>';
+    document.getElementById('goldChart').innerHTML = svg;
+
+    // 列表
+    var html = '';
+    for (var k = pts.length - 1; k >= 0; k--) {
+      var p = pts[k], d = p.d.split('-');
+      var cls = 'flat', txt = '—';
+      if (k > 0) {
+        var dd = p.close - pts[k - 1].close;
+        cls = dd > 0 ? 'up' : (dd < 0 ? 'down' : 'flat');
+        txt = (dd > 0 ? '+' : '') + dd.toFixed(2);
+      }
+      html += '<div class="grow"><div class="gd">' + Number(d[0]) + '月' + d[1] + '日' +
+        '<span>' + (k === pts.length - 1 ? '最新' : '') + '</span></div>' +
+        '<div class="gr"><div class="gv">' + p.close.toFixed(2) + '</div>' +
+        '<div class="gc ' + cls + '">' + txt + '</div></div></div>';
+    }
+    document.getElementById('goldList').innerHTML = html;
+  }
+
   // ---- 页面切换 ----
-  var tabs = document.querySelectorAll('.tabs .tab');
+  var tabs = document.querySelectorAll('.tabbar .tb');
   var pgLedger = document.querySelector('main');
   var pgHarmony = document.getElementById('pageHarmony');
+  var pgGold = document.getElementById('pageGold');
   function switchPage(name) {
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].classList.toggle('on', tabs[i].getAttribute('data-page') === name);
     }
-    var hm = name === 'harmony';
-    pgLedger.hidden = hm;
+    var hm = name === 'harmony', gd = name === 'gold';
+    pgLedger.hidden = hm || gd;
     pgHarmony.hidden = !hm;
+    pgGold.hidden = !gd;
     document.body.classList.toggle('hm', hm);
+    document.body.classList.toggle('gd', gd);
     window.scrollTo(0, 0);
   }
+  renderGold();
   for (var ti = 0; ti < tabs.length; ti++) {
     tabs[ti].addEventListener('click', function () {
       switchPage(this.getAttribute('data-page'));
