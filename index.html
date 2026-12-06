@@ -91,6 +91,31 @@
   .item .amt.out{color:#C62828;} .item .amt.in{color:#2E7D32;}
 
   .empty{text-align:center;color:#A9B6C4;font-size:12.5px;padding:34px 0;}
+  .day-body{padding-top:1px;}
+  .add-rec{width:100%;border:1.5px dashed #C9D6E4;background:#FBFDFF;color:#2C6FAC;
+    border-radius:10px;padding:11px 0;font-size:12.5px;font-family:inherit;font-weight:700;
+    cursor:pointer;margin-top:3px;}
+  .add-rec:active{background:#F2F7FC;}
+  .add-mask{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(20,32,48,.42);
+    opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;}
+  .add-mask.on{opacity:1;pointer-events:auto;}
+  .add-panel{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#fff;
+    border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(102%);transition:transform .24s cubic-bezier(.22,.8,.3,1);
+    box-shadow:0 -6px 24px rgba(20,32,48,.16);}
+  .add-panel.on{transform:translateY(0);}
+  .add-panel .ap-h{font-size:14px;font-weight:800;color:#1F2A37;margin-bottom:13px;text-align:center;}
+  .ap-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .ap-row label{width:42px;font-size:12.5px;color:#7B8A9B;font-weight:600;flex:none;}
+  .ap-row input,.ap-row select{flex:1;border:1.5px solid #E3EAF2;border-radius:10px;
+    padding:9px 11px;font-size:14px;font-family:inherit;color:#1F2A37;background:#FAFCFE;
+    outline:none;appearance:none;}
+  .ap-row input:focus,.ap-row select:focus{border-color:#2C6FAC;background:#fff;}
+  .ap-btns{display:flex;gap:9px;margin-top:15px;}
+  .ap-btns button{flex:1;border:none;border-radius:11px;padding:12px 0;font-size:14px;
+    font-family:inherit;font-weight:700;cursor:pointer;}
+  #apCancel{background:#F1F5F9;color:#6B7C8E;}
+  #apOk{background:linear-gradient(135deg,#1B3A5C,#2C6FAC);color:#fff;}
 
   .msum-title{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;}
   .msum-title .t{font-size:12px;font-weight:700;color:#7B8A9B;letter-spacing:.4px;}
@@ -270,7 +295,7 @@
 
 
   <div class="footer">
-    <div class="ver">✓ 交互版 v4.1</div>
+    <div class="ver">✓ 交互版 v4.2</div>
   </div>
 </main>
 
@@ -386,10 +411,22 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="add-mask" id="addMask"></div>
+<div class="add-panel" id="addPanel">
+  <div class="ap-h" id="apTitle">补记</div>
+  <div class="ap-row"><label>金额</label><input id="apAmt" type="number" inputmode="decimal" step="0.01" placeholder="0.00" /></div>
+  <div class="ap-row"><label>类别</label><select id="apCat">
+    <option>餐饮</option><option>交通</option><option>购物</option><option>居家</option>
+    <option>娱乐</option><option>医疗</option><option>学习</option><option>通信</option><option>其他</option>
+  </select></div>
+  <div class="ap-row"><label>备注</label><input id="apNote" type="text" placeholder="选填，如：午餐" /></div>
+  <div class="ap-btns"><button id="apCancel">取消</button><button id="apOk">确定</button></div>
+</div>
+
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 12:27", "totalRecords": 12}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r10", "date": "2026-11-30", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-11-30", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}, {"id": "r16", "date": "2026-12-06", "type": "支出", "cat": "餐饮", "amount": 20.0, "note": "午餐", "pos": "宁波市"}], "gold": {"month": "2026-12", "updated": "2026-12-04", "points": [{"d": "12-01", "close": 779.99}, {"d": "12-02", "close": 773.8}, {"d": "12-03", "close": 786.0}, {"d": "12-04", "close": 782.49}]}};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 12:30", "totalRecords": 12}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r10", "date": "2026-11-30", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-11-30", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}, {"id": "r16", "date": "2026-12-06", "type": "支出", "cat": "餐饮", "amount": 20.0, "note": "午餐", "pos": "宁波市"}], "gold": {"month": "2026-12", "updated": "2026-12-04", "points": [{"d": "12-01", "close": 779.99}, {"d": "12-02", "close": 773.8}, {"d": "12-03", "close": 786.0}, {"d": "12-04", "close": 782.49}]}};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -593,8 +630,13 @@
         else window.scrollTo({top:0, behavior:'smooth'});
       }, 120);
     } else {
-      toast(Number(dp[1]) + '月' + Number(dp[2]) + '日 没有记账');
-      window.scrollTo({top:0, behavior:'smooth'});
+      extraDates[key] = true;
+      render();
+      setTimeout(function () {
+        var el = document.getElementById('day-' + key);
+        if (el) { el.classList.remove('collapsed'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+        else window.scrollTo({top:0, behavior:'smooth'});
+      }, 120);
     }
   };
 
@@ -641,8 +683,50 @@
 
   function curRecords() { return byMonth[cur] || []; }
 
+  // ===== 本地补记（网页内暂存，发给小艺后同步入账） =====
+  var extraDates = {};
+  var PEND_KEY = 'ledger_pending_v1';
+  function loadPend() {
+    try { return JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function savePend(a) {
+    try { localStorage.setItem(PEND_KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  function mergePending(base) {
+    var list = base.slice();
+    var pend = loadPend(), kept = [], changed = false;
+    pend.forEach(function (r) {
+      if (r.date.slice(0, 7) !== cur) { kept.push(r); return; }
+      var dup = list.some(function (x) {
+        return x.date === r.date && x.amount === r.amount && x.cat === r.cat &&
+          (x.note || '') === (r.note || '');
+      });
+      if (dup) { changed = true; }
+      else { kept.push(r); list.push(r); }
+    });
+    if (changed) savePend(kept);
+    return list;
+  }
+
+  var addDate = '';
+  function openAdd(d) {
+    addDate = d;
+    var p = d.split('-');
+    document.getElementById('apTitle').textContent = '补记 ' + Number(p[1]) + '月' + Number(p[2]) + '日';
+    document.getElementById('apAmt').value = '';
+    document.getElementById('apCat').value = '餐饮';
+    document.getElementById('apNote').value = '';
+    document.getElementById('addMask').classList.add('on');
+    document.getElementById('addPanel').classList.add('on');
+    setTimeout(function () { document.getElementById('apAmt').focus(); }, 280);
+  }
+  function closeAdd() {
+    document.getElementById('addMask').classList.remove('on');
+    document.getElementById('addPanel').classList.remove('on');
+  }
+
   function render() {
-    var list = curRecords();
+    var list = mergePending(curRecords());
     var inc = 0, exp = 0, byCat = {};
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
@@ -678,54 +762,54 @@
       p[0] + '年' + Number(p[1]) + '月明细（' + list.length + ' 笔）';
 
     var box = document.getElementById('listBox');
-    if (!list.length) {
+    var dateMap = {};
+    list.forEach(function (r) { (dateMap[r.date] = dateMap[r.date] || []).push(r); });
+    Object.keys(extraDates).forEach(function (d) {
+      if (d.slice(0, 7) === cur && !dateMap[d]) dateMap[d] = [];
+    });
+    var dates = Object.keys(dateMap).sort().reverse();
+
+    if (!dates.length) {
       box.innerHTML = '<div class="empty">本月暂无记录</div>';
       return;
     }
 
-    var sorted = list.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
     var html = '';
-    var curDate = '', sIn = 0, sOut = 0, buf = '', dayCnt = 0, firstDay = true;
-
-    function flushDay() {
-      if (!curDate) return;
+    dates.forEach(function (d) {
+      var recs = dateMap[d];
+      var sIn = 0, sOut = 0, buf = '';
+      recs.forEach(function (it) {
+        var isIn = it.type === '收入';
+        if (isIn) sIn += it.amount; else sOut += it.amount;
+        buf += '<div class="item">' +
+          '<div class="ico' + (isIn ? ' in' : '') + '">' + (isIn ? '收' : '支') + '</div>' +
+          '<div class="mid"><div class="t">' + it.cat + '</div>' +
+          '<div class="n">' + (it.note || (isIn ? '收入' : '支出')) +
+          (it.pos ? '<span class="pos">' + it.pos + '</span>' : '') + '</div></div>' +
+          '<div class="amt ' + (isIn ? 'in' : 'out') + '">' +
+          (isIn ? '+' : '-') + fmt(it.amount) + '</div></div>';
+      });
+      var dp = d.split('-');
       var subs = [];
       if (sIn > 0) subs.push('<span class="inc">收 ' + fmtShort(sIn) + '</span>');
       if (sOut > 0) subs.push('<span class="exp">支 ' + fmtShort(sOut) + '</span>');
-      var dp = curDate.split('-');
-      html += '<div class="day-group collapsed" id="day-' + curDate + '">' +
-        '<div class="day-head" data-day="' + curDate + '">' +
-        '<div class="d">' + dp[1] + '月' + dp[2] + '日<span class="cnt">' + dayCnt + ' 笔</span></div>' +
+      if (!subs.length) subs.push('<span class="exp">支 ¥0</span>');
+      html += '<div class="day-group' + (recs.length ? ' collapsed' : '') + '" id="day-' + d + '">' +
+        '<div class="day-head" data-day="' + d + '">' +
+        '<div class="d">' + dp[1] + '月' + dp[2] + '日<span class="cnt">' + recs.length + ' 笔</span></div>' +
         '<div class="s">' + subs.join(' · ') + '<span class="arw">›</span></div></div>' +
-        '<div class="day-body">' + buf + '</div></div>';
-      buf = ''; dayCnt = 0;
-    }
-
-    for (var n = 0; n < sorted.length; n++) {
-      var it = sorted[n];
-      if (it.date !== curDate) {
-        flushDay();
-        curDate = it.date; sIn = 0; sOut = 0;
-      }
-      var isIn = it.type === '收入';
-      if (isIn) sIn += it.amount; else sOut += it.amount;
-      dayCnt++;
-      buf += '<div class="item">' +
-        '<div class="ico' + (isIn ? ' in' : '') + '">' + (isIn ? '收' : '支') + '</div>' +
-        '<div class="mid"><div class="t">' + it.cat + '</div>' +
-        '<div class="n">' + (it.note || (isIn ? '收入' : '支出')) +
-        (it.pos ? '<span class="pos">' + it.pos + '</span>' : '') + '</div></div>' +
-        '<div class="amt ' + (isIn ? 'in' : 'out') + '">' +
-        (isIn ? '+' : '-') + fmt(it.amount) + '</div></div>';
-    }
-    flushDay();
+        '<div class="day-body">' + buf +
+        (recs.length === 0 ? '<button class="add-rec" data-day="' + d + '">＋ 补记一笔</button>' : '') +
+        '</div></div>';
+    });
 
     box.innerHTML = html;
     box.onclick = function (e) {
+      var addBtn = e.target.closest ? e.target.closest('.add-rec') : null;
+      if (addBtn) { openAdd(addBtn.getAttribute('data-day')); return; }
       var h = e.target.closest ? e.target.closest('.day-head') : null;
       if (!h) return;
-      var g = h.parentNode;
-      g.classList.toggle('collapsed');
+      h.parentNode.classList.toggle('collapsed');
     };
     syncMonthSumSel();
   }
@@ -870,6 +954,27 @@
     document.body.classList.toggle('gd', gd);
     window.scrollTo(0, 0);
   }
+  document.getElementById('addMask').onclick = closeAdd;
+  document.getElementById('apCancel').onclick = closeAdd;
+  document.getElementById('apOk').onclick = function () {
+    var amt = parseFloat(document.getElementById('apAmt').value);
+    if (!(amt > 0)) { toast('请输入金额'); return; }
+    var cat = document.getElementById('apCat').value;
+    var note = document.getElementById('apNote').value.trim();
+    var rec = { date: addDate, type: '支出', cat: cat, amount: Math.round(amt * 100) / 100, note: note, pos: '' };
+    var pend = loadPend(); pend.push(rec); savePend(pend);
+    closeAdd();
+    render();
+    setTimeout(function () {
+      var el = document.getElementById('day-' + addDate);
+      if (el) { el.classList.remove('collapsed'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    }, 150);
+    try {
+      navigator.clipboard.writeText(addDate + ' 支出 ' + cat + ' ' + rec.amount + (note ? ' ' + note : ''));
+    } catch (e) {}
+    toast('已补记，发给小艺可同步入账');
+  };
+
   renderGold();
   for (var ti = 0; ti < tabs.length; ti++) {
     tabs[ti].addEventListener('click', function () {
@@ -883,5 +988,6 @@
   render();
 })();
 </script>
+
 </body>
 </html>
