@@ -270,7 +270,7 @@
 
 
   <div class="footer">
-    <div class="ver">✓ 交互版 v4.0</div>
+    <div class="ver">✓ 交互版 v4.1</div>
   </div>
 </main>
 
@@ -389,7 +389,7 @@
 <script>
 (function () {
   var COLORS = ['#2C6FAC','#4E79A7','#F28E2B','#59A14F','#E15759','#76B7B2','#EDC948','#B07AA1','#FF9DA7','#9C755F','#A0CBE8'];
-  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 12:09", "totalRecords": 12}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r10", "date": "2026-11-30", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-11-30", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}, {"id": "r16", "date": "2026-12-06", "type": "支出", "cat": "餐饮", "amount": 20.0, "note": "午餐", "pos": "宁波市"}], "gold": {"month": "2026-12", "updated": "2026-12-04", "points": [{"d": "12-01", "close": 779.99}, {"d": "12-02", "close": 773.8}, {"d": "12-03", "close": 786.0}, {"d": "12-04", "close": 782.49}]}};
+  var BUILTIN = {"meta": {"updatedAt": "2026-12-06 12:27", "totalRecords": 12}, "records": [{"id": "r15", "date": "2026-11-14", "type": "支出", "cat": "交通", "amount": 860.0, "note": "机票", "pos": "郑州市"}, {"id": "r10", "date": "2026-11-30", "type": "收入", "cat": "工资", "amount": 3700.0, "note": "本月工资", "pos": ""}, {"id": "r11", "date": "2026-11-30", "type": "收入", "cat": "红包", "amount": 100.0, "note": "收红包", "pos": ""}, {"id": "r14", "date": "2026-11-30", "type": "支出", "cat": "其他", "amount": 300.0, "note": "11月支出合计（补录）", "pos": ""}, {"id": "r13", "date": "2026-12-04", "type": "支出", "cat": "餐饮", "amount": 54.0, "note": "吃饭", "pos": ""}, {"id": "r12", "date": "2026-12-05", "type": "支出", "cat": "娱乐", "amount": 30.0, "note": "碧蓝月卡", "pos": ""}, {"id": "r5", "date": "2026-12-05", "type": "支出", "cat": "通信", "amount": 300.0, "note": "话费", "pos": ""}, {"id": "r6", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 100.0, "note": "水电费", "pos": ""}, {"id": "r7", "date": "2026-12-05", "type": "支出", "cat": "居家", "amount": 500.0, "note": "床单+被子+褥子", "pos": ""}, {"id": "r8", "date": "2026-12-05", "type": "支出", "cat": "医疗", "amount": 25.0, "note": "温度计", "pos": ""}, {"id": "r9", "date": "2026-12-05", "type": "支出", "cat": "学习", "amount": 16.0, "note": "尺子", "pos": ""}, {"id": "r16", "date": "2026-12-06", "type": "支出", "cat": "餐饮", "amount": 20.0, "note": "午餐", "pos": "宁波市"}], "gold": {"month": "2026-12", "updated": "2026-12-04", "points": [{"d": "12-01", "close": 779.99}, {"d": "12-02", "close": 773.8}, {"d": "12-03", "close": 786.0}, {"d": "12-04", "close": 782.49}]}};
   var records = (BUILTIN && BUILTIN.records) ? BUILTIN.records : [];
   var meta = (BUILTIN && BUILTIN.meta) ? BUILTIN.meta : {};
   var cur = null;
@@ -585,12 +585,17 @@
     render();
     closeSheet();
     var hasRec = !!dateSet[key];
-    setTimeout(function () {
-      var el = document.getElementById('day-' + key);
-      if (el) { el.classList.remove('collapsed'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
-      else window.scrollTo({top:0, behavior:'smooth'});
-    }, 120);
-    if (!hasRec) toast('这天没有记账');
+    var dp = key.split('-');
+    if (hasRec) {
+      setTimeout(function () {
+        var el = document.getElementById('day-' + key);
+        if (el) { el.classList.remove('collapsed'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+        else window.scrollTo({top:0, behavior:'smooth'});
+      }, 120);
+    } else {
+      toast(Number(dp[1]) + '月' + Number(dp[2]) + '日 没有记账');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
   };
 
   function buildMonthSum() {
