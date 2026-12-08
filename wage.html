@@ -31,6 +31,26 @@
   .btn{width:100%;border:none;border-radius:11px;padding:12px 0;font-size:14px;
     font-family:inherit;font-weight:700;cursor:pointer;
     background:linear-gradient(135deg,#1B3A5C,#2C6FAC);color:#fff;}
+  /* 录入选择区 */
+  .pick{display:flex;gap:7px;margin-bottom:9px;}
+  .fld{flex:1;min-width:0;border-radius:11px;padding:6px 9px 5px;border:1.5px solid transparent;}
+  .fld .lb{display:block;font-size:9.5px;font-weight:700;letter-spacing:.5px;margin-bottom:2px;}
+  .fld select,.fld input{width:100%;border:none;background:transparent;padding:0;
+    font-size:15px;font-weight:800;font-family:inherit;color:#1F2A37;
+    outline:none;appearance:none;-webkit-appearance:none;}
+  .fld.p{background:#EDF4FD;border-color:#D3E4F7;}
+  .fld.p .lb{color:#2C6FAC;}
+  .fld.m{background:#EDF9F1;border-color:#CDEBD8;}
+  .fld.m .lb{color:#2E7D46;}
+  .fld.c{background:#FFF5E8;border-color:#F7E2C2;}
+  .fld.c .lb{color:#B4761A;}
+  .fld.n{background:#F5F7FA;border-color:#E3EAF2;}
+  .fld.n .lb{color:#7B8A9B;}
+  .fld.n input{font-size:17px;}
+  .drow{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .drow .lb2{font-size:12px;color:#7B8A9B;font-weight:700;flex:none;}
+  .drow input{flex:1;min-width:0;border:1.5px solid #E3EAF2;border-radius:10px;
+    padding:8px 10px;font-size:14px;font-family:inherit;color:#1F2A37;background:#FAFCFE;outline:none;}
   .btn:active{opacity:.85;}
   .btn.ghost{background:#EEF4FB;color:#2C6FAC;}
   .day{margin-bottom:11px;}
@@ -87,12 +107,16 @@
   <section id="pg-rec">
     <div class="card">
       <h2>新增一笔</h2>
-      <div class="row"><label>日期</label><input id="rDate" type="date"></div>
-      <div class="row"><label>人员</label><select id="rPer"></select></div>
-      <div class="row"><label>物料</label><select id="rMat"></select></div>
-      <div class="row"><label>工序</label><select id="rProc"></select></div>
-      <div class="row"><label>完成数</label><input id="rQty" type="number" inputmode="numeric" placeholder="0"></div>
-      <div class="row"><label>损耗数</label><input id="rLoss" type="number" inputmode="numeric" placeholder="0"></div>
+      <div class="drow"><span class="lb2">日期</span><input id="rDate" type="date"></div>
+      <div class="pick">
+        <div class="fld p"><span class="lb">人员</span><select id="rPer"></select></div>
+        <div class="fld m"><span class="lb">物料</span><select id="rMat"></select></div>
+        <div class="fld c"><span class="lb">工序</span><select id="rProc"></select></div>
+      </div>
+      <div class="pick">
+        <div class="fld n"><span class="lb">完成数量</span><input id="rQty" type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="fld n"><span class="lb">损耗数量</span><input id="rLoss" type="number" inputmode="numeric" placeholder="0"></div>
+      </div>
       <div id="rHint" class="warn" style="display:none"></div>
       <button class="btn" id="rAdd">记一笔</button>
     </div>
