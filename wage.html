@@ -110,10 +110,10 @@
       <button class="btn" id="pAdd">保存单价</button>
     </div>
     <div class="card">
-      <h2>损耗扣款系数</h2>
-      <div class="row"><label>系数</label><input id="pFactor" type="number" inputmode="decimal" step="0.01" value="1"></div>
+      <h2>损耗扣款单价</h2>
+      <div class="row"><label>元/件</label><input id="pFactor" type="number" inputmode="decimal" step="0.01" value="5"></div>
       <div style="font-size:10.5px;color:#9AA8B8;line-height:1.6">
-        损耗扣款 = 损耗数 × 单价 × 系数。1.00 表示损耗件不计工资；0 表示损耗不扣款。
+        损耗扣款 = 损耗数 × 本单价。默认 5 元/件，也就是每做坏一件扣 5 元。
       </div>
     </div>
     <div class="card">
@@ -160,7 +160,7 @@
     procs: ['工序1','工序2','工序3','工序4','工序5','工序6','工序7','工序8','工序9','工序10','工序11','工序12','工序13'],
     prices: [],
     records: [],
-    factor: 1
+    lossPrice: 5
   };
 
   function load() {
@@ -216,7 +216,7 @@
     if (!pr) return null;
     var qty = Number(r.qty) || 0, loss = Number(r.loss) || 0;
     var gross = qty * pr.v;
-    var deduct = loss * pr.v * (Number(S.factor) || 0);
+    var deduct = loss * (Number(S.lossPrice) || 0);
     return { price: pr.v, deduct: deduct, wage: gross - deduct };
   }
 
@@ -319,7 +319,7 @@
     fillSelect($('pPer'), S.persons);
     fillSelect($('pMat'), S.mats);
     fillSelect($('pProc'), S.procs);
-    $('pFactor').value = S.factor;
+    $('pFactor').value = S.lossPrice;
   }
   $('pAdd').onclick = function () {
     var p = $('pPer').value, m = $('pMat').value, pr = $('pProc').value;
@@ -337,12 +337,12 @@
   };
   $('pFactor').onchange = function () {
     var v = parseFloat($('pFactor').value);
-    if (!(v >= 0)) v = 1;
-    S.factor = v;
+    if (!(v >= 0)) v = 5;
+    S.lossPrice = v;
     save();
     renderRec();
     renderSum();
-    toast('系数已更新');
+    toast('损耗单价已更新');
   };
 
   function renderPrice() {
@@ -457,7 +457,7 @@
         S = o;
         if (!S.prices) S.prices = [];
         if (!S.records) S.records = [];
-        if (S.factor === undefined) S.factor = 1;
+        if (S.lossPrice === undefined) S.lossPrice = (S.factor !== undefined ? S.factor : 5);
         save();
         initRecForm(); initPriceForm(); renderRec(); renderPrice(); renderSum();
         toast('导入成功');
