@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>计件工资表</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:#F2F5F9;color:#1F2A37;
+       font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans","PingFang SC",sans-serif;
+       padding-bottom:24px;}
+  header{background:linear-gradient(135deg,#1B3A5C,#2C6FAC);color:#fff;padding:16px 16px 0;
+         border-radius:0 0 18px 18px;}
+  header h1{margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:.3px;}
+  header .sub{font-size:10.5px;opacity:.8;margin:-8px 0 12px;}
+  .tabs{display:flex;gap:6px;}
+  .tabs button{flex:1;border:none;background:rgba(255,255,255,.16);color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:700;padding:9px 0;border-radius:9px 9px 0 0;
+    cursor:pointer;transition:background .15s;}
+  .tabs button.on{background:#F2F5F9;color:#1B3A5C;}
+  main{padding:12px;}
+  .card{background:#fff;border-radius:13px;padding:13px;margin-bottom:11px;
+        box-shadow:0 1px 6px rgba(31,42,55,.06);}
+  .card h2{margin:0 0 10px;font-size:12.5px;font-weight:800;color:#1B3A5C;letter-spacing:.3px;}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .row label{width:52px;font-size:12px;color:#7B8A9B;font-weight:600;flex:none;}
+  .row input,.row select{flex:1;min-width:0;border:1.5px solid #E3EAF2;border-radius:9px;
+    padding:9px 10px;font-size:14px;font-family:inherit;color:#1F2A37;background:#FAFCFE;
+    outline:none;appearance:none;}
+  .row input:focus,.row select:focus{border-color:#2C6FAC;background:#fff;}
+  .btn{width:100%;border:none;border-radius:11px;padding:12px 0;font-size:14px;
+    font-family:inherit;font-weight:700;cursor:pointer;
+    background:linear-gradient(135deg,#1B3A5C,#2C6FAC);color:#fff;}
+  .btn:active{opacity:.85;}
+  .btn.ghost{background:#EEF4FB;color:#2C6FAC;}
+  .day{margin-bottom:11px;}
+  .day .dh{display:flex;justify-content:space-between;align-items:center;margin:0 3px 6px;}
+  .day .dh .d{font-size:11.5px;font-weight:700;color:#5A6B7D;}
+  .day .dh .s{font-size:10.5px;color:#8A99AA;}
+  .it{display:flex;align-items:center;gap:9px;background:#fff;border-radius:11px;
+      padding:9px 11px;margin-bottom:5px;box-shadow:0 1px 5px rgba(31,42,55,.05);}
+  .it .who{width:26px;height:26px;border-radius:8px;background:#EEF4FB;color:#2C6FAC;
+      font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;}
+  .it .mid{flex:1;min-width:0;}
+  .it .mid .t{font-size:12.5px;font-weight:700;color:#1F2A37;}
+  .it .mid .n{font-size:10.5px;color:#9AA8B8;margin-top:2px;}
+  .it .amt{font-size:13px;font-weight:800;color:#1B3A5C;white-space:nowrap;}
+  .it .del{width:24px;height:24px;border-radius:7px;border:none;background:#FDEEEE;
+      color:#C62828;font-size:13px;font-weight:700;flex:none;cursor:pointer;}
+  .it .del[data-c="1"]{background:#C62828;color:#fff;}
+  .warn{background:#FFF6E5;color:#A66A00;font-size:11px;padding:9px 11px;border-radius:9px;
+      margin-bottom:10px;line-height:1.5;}
+  .empty{text-align:center;color:#A9B6C4;font-size:12px;padding:28px 0;}
+  table{width:100%;border-collapse:collapse;font-size:11.5px;}
+  th{background:#1B3A5C;color:#fff;font-weight:700;padding:7px 4px;font-size:11px;}
+  td{padding:7px 4px;text-align:center;border-bottom:1px solid #F1F5F9;}
+  tr:nth-child(even) td{background:#F8FAFC;}
+  td.k{font-weight:800;color:#1B3A5C;}
+  td.w{font-weight:800;color:#1B3A5C;}
+  .total{margin-top:12px;background:#FFF3CD;border-radius:11px;padding:13px;text-align:center;}
+  .total .lb{font-size:11px;color:#8A6D1F;font-weight:700;}
+  .total .v{font-size:26px;font-weight:800;color:#1B3A5C;margin-top:3px;letter-spacing:-.5px;}
+  .pill{display:inline-block;font-size:10px;padding:2px 6px;border-radius:6px;background:#EEF4FB;color:#2C6FAC;}
+  .pill.red{background:#FDEEEE;color:#C62828;}
+  .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);
+    background:rgba(31,42,55,.92);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:all .2s;z-index:99;max-width:80%;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .foot{text-align:center;font-size:10px;color:#B6C2D0;margin-top:14px;line-height:1.7;}
+  .two{display:flex;gap:8px;}
+  .two .btn{flex:1;}
+</style>
+</head>
+<body>
+<header>
+  <h1>计件工资表</h1>
+  <div class="sub">按「人员 + 物料 + 工序」配置单价 · 数据存在本机</div>
+  <div class="tabs">
+    <button data-p="rec" class="on">录入</button>
+    <button data-p="price">单价</button>
+    <button data-p="sum">汇总</button>
+  </div>
+</header>
+
+<main>
+  <!-- 录入 -->
+  <section id="pg-rec">
+    <div class="card">
+      <h2>新增一笔</h2>
+      <div class="row"><label>日期</label><input id="rDate" type="date"></div>
+      <div class="row"><label>人员</label><select id="rPer"></select></div>
+      <div class="row"><label>物料</label><select id="rMat"></select></div>
+      <div class="row"><label>工序</label><select id="rProc"></select></div>
+      <div class="row"><label>完成数</label><input id="rQty" type="number" inputmode="numeric" placeholder="0"></div>
+      <div class="row"><label>损耗数</label><input id="rLoss" type="number" inputmode="numeric" placeholder="0"></div>
+      <div id="rHint" class="warn" style="display:none"></div>
+      <button class="btn" id="rAdd">记一笔</button>
+    </div>
+    <div id="recList"></div>
+  </section>
+
+  <!-- 单价 -->
+  <section id="pg-price" hidden>
+    <div class="card">
+      <h2>新增组合单价</h2>
+      <div class="row"><label>人员</label><select id="pPer"></select></div>
+      <div class="row"><label>物料</label><select id="pMat"></select></div>
+      <div class="row"><label>工序</label><select id="pProc"></select></div>
+      <div class="row"><label>单价</label><input id="pVal" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+      <button class="btn" id="pAdd">保存单价</button>
+    </div>
+    <div class="card">
+      <h2>损耗扣款系数</h2>
+      <div class="row"><label>系数</label><input id="pFactor" type="number" inputmode="decimal" step="0.01" value="1"></div>
+      <div style="font-size:10.5px;color:#9AA8B8;line-height:1.6">
+        损耗扣款 = 损耗数 × 单价 × 系数。1.00 表示损耗件不计工资；0 表示损耗不扣款。
+      </div>
+    </div>
+    <div class="card">
+      <h2>已配置单价</h2>
+      <div id="priceList"></div>
+    </div>
+  </section>
+
+  <!-- 汇总 -->
+  <section id="pg-sum" hidden>
+    <div id="sumWarn"></div>
+    <div class="card">
+      <h2>按人员汇总</h2>
+      <table id="tbPer"></table>
+    </div>
+    <div class="card">
+      <h2>按物料汇总</h2>
+      <table id="tbMat"></table>
+    </div>
+    <div class="total">
+      <div class="lb">总工资</div>
+      <div class="v" id="sumTotal">¥0.00</div>
+    </div>
+    <div class="two" style="margin-top:12px">
+      <button class="btn ghost" id="btnExport">导出备份</button>
+      <button class="btn ghost" id="btnImport">导入备份</button>
+    </div>
+    <input id="fileImp" type="file" accept=".json" hidden>
+    <div class="foot">
+      数据保存在本机浏览器，换手机或清缓存前请先导出备份<br>
+      <span style="opacity:.7">v1.0 · 2026-12-08</span>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'piecework_v1';
+  var DEF = {
+    persons: ['甲', '乙', '丙', '丁'],
+    mats: ['A','B','C','D','E','F','G','H','I','J','K','L','M'],
+    procs: ['工序1','工序2','工序3','工序4','工序5','工序6','工序7','工序8','工序9','工序10','工序11','工序12','工序13'],
+    prices: [],
+    records: [],
+    factor: 1
+  };
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!s || !s.persons) return JSON.parse(JSON.stringify(DEF));
+      return s;
+    } catch (e) { return JSON.parse(JSON.stringify(DEF)); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  var S = load();
+
+  function $(id) { return document.getElementById(id); }
+  function money(n) {
+    var v = Math.round(n * 100) / 100;
+    return '¥' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function num(n) { return String(Math.round(n)); }
+  function today() {
+    var d = new Date(), z = function (x) { return x < 10 ? '0' + x : '' + x; };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  }
+  var tTimer = null;
+  function toast(m) {
+    var t = $('toast');
+    t.textContent = m;
+    t.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  function fillSelect(sel, arr, val) {
+    var h = '';
+    for (var i = 0; i < arr.length; i++) {
+      h += '<option value="' + arr[i] + '"' + (arr[i] === val ? ' selected' : '') + '>' + arr[i] + '</option>';
+    }
+    sel.innerHTML = h;
+  }
+
+  // ===== 单价查找 =====
+  function findPrice(p, m, pr) {
+    for (var i = 0; i < S.prices.length; i++) {
+      var x = S.prices[i];
+      if (x.p === p && x.m === m && x.pr === pr) return x;
+    }
+    return null;
+  }
+  function recWage(r) {
+    var pr = findPrice(r.p, r.m, r.pr);
+    if (!pr) return null;
+    var qty = Number(r.qty) || 0, loss = Number(r.loss) || 0;
+    var gross = qty * pr.v;
+    var deduct = loss * pr.v * (Number(S.factor) || 0);
+    return { price: pr.v, deduct: deduct, wage: gross - deduct };
+  }
+
+  // ===== 录入 =====
+  function initRecForm() {
+    $('rDate').value = today();
+    fillSelect($('rPer'), S.persons);
+    fillSelect($('rMat'), S.mats);
+    fillSelect($('rProc'), S.procs);
+  }
+  function checkHint() {
+    var p = $('rPer').value, m = $('rMat').value, pr = $('rProc').value;
+    var hit = findPrice(p, m, pr);
+    var box = $('rHint');
+    if (hit) {
+      box.style.display = 'block';
+      box.style.background = '#EEF7EE';
+      box.style.color = '#2E7D32';
+      box.textContent = '单价 ' + hit.v.toFixed(2) + ' 元/件';
+    } else {
+      box.style.display = 'block';
+      box.style.background = '#FFF6E5';
+      box.style.color = '#A66A00';
+      box.textContent = '这个组合还没配单价，记完后不会算工资，请先到「单价」页添加';
+    }
+  }
+
+  $('rAdd').onclick = function () {
+    var d = $('rDate').value || today();
+    var p = $('rPer').value, m = $('rMat').value, pr = $('rProc').value;
+    var qty = parseFloat($('rQty').value), loss = parseFloat($('rLoss').value);
+    if (!(qty > 0)) { toast('请填完成数量'); return; }
+    if (!(loss >= 0)) loss = 0;
+    S.records.push({
+      id: 'x' + Date.now() + Math.floor(Math.random() * 1000),
+      date: d, p: p, m: m, pr: pr, qty: qty, loss: loss
+    });
+    save();
+    $('rQty').value = '';
+    $('rLoss').value = '';
+    renderRec();
+    renderSum();
+    toast('已记录');
+  };
+
+  function renderRec() {
+    var box = $('recList');
+    if (!S.records.length) {
+      box.innerHTML = '<div class="empty">还没有记录</div>';
+      return;
+    }
+    var map = {};
+    S.records.forEach(function (r) { (map[r.date] = map[r.date] || []).push(r); });
+    var dates = Object.keys(map).sort().reverse();
+    var h = '';
+    dates.forEach(function (d) {
+      var list = map[d], sum = 0, miss = 0;
+      var buf = '';
+      list.forEach(function (r) {
+        var w = recWage(r);
+        var wageTxt, cls;
+        if (w) { sum += w.wage; wageTxt = money(w.wage); cls = 'amt'; }
+        else { miss++; wageTxt = '未配置'; cls = 'amt'; }
+        buf += '<div class="it">' +
+          '<div class="who">' + r.p + '</div>' +
+          '<div class="mid"><div class="t">' + r.m + ' · ' + r.pr + '</div>' +
+          '<div class="n">完成 ' + num(r.qty) + ' · 损耗 ' + num(r.loss) +
+          (w ? ' · 单价 ' + w.price.toFixed(2) : ' · <span class="pill red">未配置</span>') + '</div></div>' +
+          '<div class="' + cls + '"' + (w ? '' : ' style="color:#C62828;font-size:11px"') + '>' + wageTxt + '</div>' +
+          '<button class="del" data-id="' + r.id + '">✕</button></div>';
+      });
+      var dp = d.split('-');
+      h += '<div class="day"><div class="dh"><div class="d">' +
+        Number(dp[1]) + '月' + Number(dp[2]) + '日 · ' + list.length + ' 笔</div>' +
+        '<div class="s">' + money(sum) + (miss ? ' · ' + miss + ' 笔未配置' : '') + '</div></div>' +
+        buf + '</div>';
+    });
+    box.innerHTML = h;
+  }
+
+  $('recList').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('.del') : null;
+    if (!b) return;
+    if (b.getAttribute('data-c') === '1') {
+      var id = b.getAttribute('data-id');
+      S.records = S.records.filter(function (r) { return r.id !== id; });
+      save();
+      renderRec();
+      renderSum();
+      toast('已删除');
+    } else {
+      b.setAttribute('data-c', '1');
+      b.textContent = '?';
+      setTimeout(function () { b.removeAttribute('data-c'); b.textContent = '✕'; }, 2400);
+    }
+  };
+
+  // ===== 单价 =====
+  function initPriceForm() {
+    fillSelect($('pPer'), S.persons);
+    fillSelect($('pMat'), S.mats);
+    fillSelect($('pProc'), S.procs);
+    $('pFactor').value = S.factor;
+  }
+  $('pAdd').onclick = function () {
+    var p = $('pPer').value, m = $('pMat').value, pr = $('pProc').value;
+    var v = parseFloat($('pVal').value);
+    if (!(v >= 0)) { toast('请填单价'); return; }
+    var old = findPrice(p, m, pr);
+    if (old) { old.v = Math.round(v * 100) / 100; }
+    else { S.prices.push({ p: p, m: m, pr: pr, v: Math.round(v * 100) / 100 }); }
+    save();
+    $('pVal').value = '';
+    renderPrice();
+    renderRec();
+    renderSum();
+    toast(old ? '单价已更新' : '单价已添加');
+  };
+  $('pFactor').onchange = function () {
+    var v = parseFloat($('pFactor').value);
+    if (!(v >= 0)) v = 1;
+    S.factor = v;
+    save();
+    renderRec();
+    renderSum();
+    toast('系数已更新');
+  };
+
+  function renderPrice() {
+    var box = $('priceList');
+    if (!S.prices.length) {
+      box.innerHTML = '<div class="empty">还没配置任何组合</div>';
+      return;
+    }
+    var arr = S.prices.slice().sort(function (a, b) {
+      var pa = S.persons.indexOf(a.p), pb = S.persons.indexOf(b.p);
+      if (pa !== pb) return pa - pb;
+      var ma = S.mats.indexOf(a.m), mb = S.mats.indexOf(b.m);
+      if (ma !== mb) return ma - mb;
+      return S.procs.indexOf(a.pr) - S.procs.indexOf(b.pr);
+    });
+    var h = '<table><tr><th>人员</th><th>物料</th><th>工序</th><th>单价</th><th></th></tr>';
+    arr.forEach(function (x) {
+      h += '<tr><td class="k">' + x.p + '</td><td>' + x.m + '</td><td>' + x.pr + '</td>' +
+        '<td class="w">' + x.v.toFixed(2) + '</td>' +
+        '<td><button class="del" style="width:22px;height:22px" data-k="' +
+        (x.p + '|' + x.m + '|' + x.pr) + '">✕</button></td></tr>';
+    });
+    h += '</table>';
+    box.innerHTML = h;
+  }
+
+  $('priceList').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('.del') : null;
+    if (!b) return;
+    if (b.getAttribute('data-c') === '1') {
+      var k = b.getAttribute('data-k').split('|');
+      S.prices = S.prices.filter(function (x) { return !(x.p === k[0] && x.m === k[1] && x.pr === k[2]); });
+      save();
+      renderPrice();
+      renderRec();
+      renderSum();
+      toast('已删除');
+    } else {
+      b.setAttribute('data-c', '1');
+      b.textContent = '?';
+      setTimeout(function () { b.removeAttribute('data-c'); b.textContent = '✕'; }, 2400);
+    }
+  };
+
+  // ===== 汇总 =====
+  function renderSum() {
+    var perSum = {}, matSum = {}, total = 0, miss = 0;
+    S.persons.forEach(function (p) { perSum[p] = { qty: 0, loss: 0, wage: 0 }; });
+    S.mats.forEach(function (m) { matSum[m] = { qty: 0, loss: 0, wage: 0 }; });
+    S.records.forEach(function (r) {
+      var w = recWage(r);
+      var qty = Number(r.qty) || 0, loss = Number(r.loss) || 0;
+      if (!perSum[r.p]) perSum[r.p] = { qty: 0, loss: 0, wage: 0 };
+      if (!matSum[r.m]) matSum[r.m] = { qty: 0, loss: 0, wage: 0 };
+      perSum[r.p].qty += qty; perSum[r.p].loss += loss;
+      matSum[r.m].qty += qty; matSum[r.m].loss += loss;
+      if (w) { perSum[r.p].wage += w.wage; matSum[r.m].wage += w.wage; total += w.wage; }
+      else miss++;
+    });
+
+    function table(obj, keys, name) {
+      var h = '<tr><th>' + name + '</th><th>完成数</th><th>损耗数</th><th>工资</th></tr>';
+      var tq = 0, tl = 0, tw = 0;
+      keys.forEach(function (k) {
+        var v = obj[k];
+        if (!v) return;
+        tq += v.qty; tl += v.loss; tw += v.wage;
+        h += '<tr><td class="k">' + k + '</td><td>' + num(v.qty) + '</td><td>' + num(v.loss) +
+          '</td><td class="w">' + money(v.wage) + '</td></tr>';
+      });
+      h += '<tr><td class="k">合计</td><td class="k">' + num(tq) + '</td><td class="k">' + num(tl) +
+        '</td><td class="w">' + money(tw) + '</td></tr>';
+      return h;
+    }
+    $('tbPer').innerHTML = table(perSum, S.persons, '人员');
+    $('tbMat').innerHTML = table(matSum, S.mats, '物料');
+    $('sumTotal').textContent = money(total);
+
+    var w = $('sumWarn');
+    if (miss > 0) {
+      w.innerHTML = '<div class="warn">有 ' + miss + ' 笔记录的组合没配单价，未计入工资。请到「单价」页补充。</div>';
+    } else {
+      w.innerHTML = '';
+    }
+  }
+
+  // ===== 导入导出 =====
+  $('btnExport').onclick = function () {
+    var d = new Date(), z = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var name = '计件工资数据_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) +
+      '_' + z(d.getHours()) + z(d.getMinutes()) + '.json';
+    try {
+      var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.remove(); }, 2000);
+      toast('已导出备份');
+    } catch (e) { toast('导出失败'); }
+  };
+  $('btnImport').onclick = function () { $('fileImp').click(); };
+  $('fileImp').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(fr.result);
+        if (!o.persons || !o.mats) throw new Error('bad');
+        S = o;
+        if (!S.prices) S.prices = [];
+        if (!S.records) S.records = [];
+        if (S.factor === undefined) S.factor = 1;
+        save();
+        initRecForm(); initPriceForm(); renderRec(); renderPrice(); renderSum();
+        toast('导入成功');
+      } catch (err) { toast('文件格式不对'); }
+    };
+    fr.readAsText(f);
+    e.target.value = '';
+  };
+
+  // ===== 切换页 =====
+  var tabs = document.querySelectorAll('.tabs button');
+  function switchPage(name) {
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-p') === name);
+    }
+    $('pg-rec').hidden = name !== 'rec';
+    $('pg-price').hidden = name !== 'price';
+    $('pg-sum').hidden = name !== 'sum';
+    window.scrollTo(0, 0);
+    if (name === 'sum') renderSum();
+    if (name === 'price') renderPrice();
+  }
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].onclick = function () { switchPage(this.getAttribute('data-p')); };
+  }
+
+  // ===== 启动 =====
+  initRecForm();
+  initPriceForm();
+  ['rPer', 'rMat', 'rProc'].forEach(function (id) {
+    $(id).onchange = checkHint;
+  });
+  checkHint();
+  renderRec();
+  renderPrice();
+  renderSum();
+})();
+</script>
+</body>
+</html>
