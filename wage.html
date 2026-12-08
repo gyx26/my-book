@@ -110,13 +110,6 @@
       <button class="btn" id="pAdd">保存单价</button>
     </div>
     <div class="card">
-      <h2>损耗扣款单价</h2>
-      <div class="row"><label>元/件</label><input id="pFactor" type="number" inputmode="decimal" step="0.01" value="5"></div>
-      <div style="font-size:10.5px;color:#9AA8B8;line-height:1.6">
-        损耗扣款 = 损耗数 × 本单价。默认 5 元/件，也就是每做坏一件扣 5 元。
-      </div>
-    </div>
-    <div class="card">
       <h2>已配置单价</h2>
       <div id="priceList"></div>
     </div>
@@ -159,8 +152,7 @@
     mats: ['A','B','C','D','E','F','G','H','I','J','K','L','M'],
     procs: ['工序1','工序2','工序3','工序4','工序5','工序6','工序7','工序8','工序9','工序10','工序11','工序12','工序13'],
     prices: [],
-    records: [],
-    lossPrice: 5
+    records: []
   };
 
   function load() {
@@ -215,9 +207,7 @@
     var pr = findPrice(r.p, r.m, r.pr);
     if (!pr) return null;
     var qty = Number(r.qty) || 0, loss = Number(r.loss) || 0;
-    var gross = qty * pr.v;
-    var deduct = loss * (Number(S.lossPrice) || 0);
-    return { price: pr.v, deduct: deduct, wage: gross - deduct };
+    return { price: pr.v, deduct: 0, wage: qty * pr.v };
   }
 
   // ===== 录入 =====
@@ -319,7 +309,6 @@
     fillSelect($('pPer'), S.persons);
     fillSelect($('pMat'), S.mats);
     fillSelect($('pProc'), S.procs);
-    $('pFactor').value = S.lossPrice;
   }
   $('pAdd').onclick = function () {
     var p = $('pPer').value, m = $('pMat').value, pr = $('pProc').value;
@@ -335,16 +324,6 @@
     renderSum();
     toast(old ? '单价已更新' : '单价已添加');
   };
-  $('pFactor').onchange = function () {
-    var v = parseFloat($('pFactor').value);
-    if (!(v >= 0)) v = 5;
-    S.lossPrice = v;
-    save();
-    renderRec();
-    renderSum();
-    toast('损耗单价已更新');
-  };
-
   function renderPrice() {
     var box = $('priceList');
     if (!S.prices.length) {
@@ -457,7 +436,8 @@
         S = o;
         if (!S.prices) S.prices = [];
         if (!S.records) S.records = [];
-        if (S.lossPrice === undefined) S.lossPrice = (S.factor !== undefined ? S.factor : 5);
+        delete S.lossPrice;
+        delete S.factor;
         save();
         initRecForm(); initPriceForm(); renderRec(); renderPrice(); renderSum();
         toast('导入成功');
