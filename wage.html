@@ -70,6 +70,21 @@
   .it .del[data-c="1"]{background:#C62828;color:#fff;}
   .warn{background:#FFF6E5;color:#A66A00;font-size:11px;padding:9px 11px;border-radius:9px;
       margin-bottom:10px;line-height:1.5;}
+  .cal{background:#fff;border-radius:12px;padding:9px 9px 10px;margin-bottom:10px;
+    box-shadow:0 1px 6px rgba(31,42,55,.06);}
+  .cal-h{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:5px;}
+  .cal-h div{text-align:center;font-size:9.5px;color:#B0BCC9;font-weight:700;}
+  .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cell{height:41px;border-radius:9px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px;font-size:11.5px;color:#D2DBE5;
+    font-weight:700;cursor:default;}
+  .cell.has{background:#EDF4FD;color:#2C6FAC;cursor:pointer;}
+  .cell.sel{background:#2C6FAC;color:#fff;}
+  .cell .dv{font-size:8px;font-weight:800;opacity:.85;letter-spacing:-.2px;}
+  .cell.sel .dv{color:#D8E7F8;opacity:1;}
+  .selbar{display:flex;justify-content:space-between;align-items:center;margin:0 3px 6px;}
+  .selbar .t{font-size:11.5px;font-weight:800;color:#5A6B7D;}
+  .selbar .a{font-size:11px;color:#2C6FAC;font-weight:800;}
   .mbar{display:flex;align-items:center;justify-content:space-between;background:#fff;
     border-radius:12px;padding:7px 9px;margin-bottom:10px;box-shadow:0 1px 6px rgba(31,42,55,.06);}
   .mbar button{border:none;background:#EEF4FB;color:#2C6FAC;width:30px;height:30px;border-radius:9px;
@@ -141,6 +156,11 @@
       <div><div class="m" id="mLabel">—</div><div class="mt" id="mStat"></div></div>
       <button id="mNext">›</button>
     </div>
+    <div class="cal">
+      <div class="cal-h"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+      <div class="cal-g" id="calG"></div>
+    </div>
+    <div class="selbar"><div class="t" id="selTitle">—</div><div class="a" id="selSum"></div></div>
     <div id="recList"></div>
   </section>
 
@@ -293,20 +313,26 @@
     $('rQty').value = '';
     $('rLoss').value = '';
     var mk = monthOf(d);
-    if (mk !== curMonth) { curMonth = mk; openDays = {}; }
-    openDays[d] = true;
+    if (mk !== curMonth) curMonth = mk;
+    selDay = d;
     renderRec();
     renderSum();
     toast('已记录');
   };
 
   var curMonth = '';
-  var openDays = {};
+  var selDay = '';
   function monthOf(d) { return String(d).slice(0, 7); }
   function latestMonth() {
     if (!S.records.length) return today().slice(0, 7);
     var ms = S.records.map(function (r) { return monthOf(r.date); }).sort();
     return ms[ms.length - 1];
+  }
+  function shortMoney(n) {
+    var v = Math.round(n * 100) / 100;
+    if (v >= 10000) return Math.round(v / 1000) + 'k';
+    if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
+    return String(Math.round(v));
   }
   function shiftMonth(delta) {
     var p = curMonth.split('-');
@@ -314,7 +340,7 @@
     if (m < 1) { m = 12; y--; }
     if (m > 12) { m = 1; y++; }
     curMonth = y + '-' + (m < 10 ? '0' + m : '' + m);
-    openDays = {};
+    selDay = '';
     renderRec();
   }
   $('mPrev').onclick = function () { shiftMonth(-1); };
@@ -322,68 +348,83 @@
 
   function renderRec() {
     if (!curMonth) curMonth = latestMonth();
-    var box = $('recList');
     var p = curMonth.split('-');
-    $('mLabel').textContent = p[0] + '年' + Number(p[1]) + '月';
+    var y = Number(p[0]), mo = Number(p[1]);
+    $('mLabel').textContent = y + '年' + mo + '月';
 
     var list = S.records.filter(function (r) { return monthOf(r.date) === curMonth; });
-    var mTotal = 0, mMiss = 0;
+    var byDay = {}, mTotal = 0, mMiss = 0;
     list.forEach(function (r) {
       var w = recWage(r);
-      if (w) mTotal += w.wage; else mMiss++;
+      var o = byDay[r.date] || (byDay[r.date] = { sum: 0, cnt: 0, miss: 0 });
+      o.cnt++;
+      if (w) { o.sum += w.wage; mTotal += w.wage; } else { o.miss++; mMiss++; }
     });
-    $('mStat').textContent = list.length ? (list.length + ' 笔 · ' + money(mTotal) + (mMiss ? ' · ' + mMiss + ' 笔未配置' : '')) : '本月暂无记录';
+    $('mStat').textContent = list.length
+      ? (list.length + ' 笔 · ' + money(mTotal) + (mMiss ? ' · ' + mMiss + ' 笔未配置' : ''))
+      : '本月暂无记录';
     $('mNext').disabled = (curMonth >= latestMonth());
 
-    if (!list.length) {
-      box.innerHTML = '<div class="empty">本月还没有记录</div>';
-      return;
+    // 默认选中最近有记录的一天
+    if (!selDay || monthOf(selDay) !== curMonth) {
+      var ds = Object.keys(byDay).sort();
+      selDay = ds.length ? ds[ds.length - 1] : '';
     }
 
-    var map = {};
-    list.forEach(function (r) { (map[r.date] = map[r.date] || []).push(r); });
-    var dates = Object.keys(map).sort().reverse();
-    if (!Object.keys(openDays).length) { openDays[dates[0]] = true; }
+    // 日历
+    var firstDow = new Date(y, mo - 1, 1).getDay();
+    var daysIn = new Date(y, mo, 0).getDate();
+    var cells = '';
+    for (var i = 0; i < firstDow; i++) cells += '<div class="cell"></div>';
+    for (var d = 1; d <= daysIn; d++) {
+      var key = curMonth + '-' + (d < 10 ? '0' + d : '' + d);
+      var info = byDay[key];
+      var cls = 'cell' + (info ? ' has' : '') + (key === selDay ? ' sel' : '');
+      cells += '<div class="' + cls + '" data-d="' + key + '"><span>' + d + '</span>' +
+        (info ? '<span class="dv">' + shortMoney(info.sum) + '</span>' : '') + '</div>';
+    }
+    var rest = (7 - ((firstDow + daysIn) % 7)) % 7;
+    for (var j = 0; j < rest; j++) cells += '<div class="cell"></div>';
+    $('calG').innerHTML = cells;
 
-    var h = '';
-    dates.forEach(function (d) {
-      var arr = map[d], sum = 0, miss = 0;
-      var buf = '';
-      arr.forEach(function (r) {
-        var w = recWage(r);
-        if (w) sum += w.wage; else miss++;
-        buf += '<div class="it">' +
-          '<div class="who">' + r.p + '</div>' +
-          '<div class="mid"><div class="t">' + r.m + ' · ' + r.pr + '</div>' +
-          '<div class="n">完成 ' + num(r.qty) + ' · 损耗 ' + num(r.loss) +
-          (w ? ' · 单价 ' + w.price.toFixed(2) : ' · <span class="pill red">未配置</span>') + '</div></div>' +
-          '<div class="amt"' + (w ? '' : ' style="color:#C62828;font-size:11px"') + '>' +
-          (w ? money(w.wage) : '未配置') + '</div>' +
-          '<button class="del" data-id="' + r.id + '">✕</button></div>';
-      });
-      var dp = d.split('-');
-      var isOpen = !!openDays[d];
-      h += '<div class="day' + (isOpen ? '' : ' collapsed') + '" data-day="' + d + '">' +
-        '<div class="dh"><div class="l"><span class="arw">▾</span>' +
-        '<span class="d">' + Number(dp[1]) + '月' + Number(dp[2]) + '日 · ' + arr.length + ' 笔</span></div>' +
-        '<div class="s">' + money(sum) + (miss ? ' · ' + miss + ' 笔未配置' : '') + '</div></div>' +
-        '<div class="items">' + buf + '</div></div>';
+    // 选中日明细
+    var arr = byDay[selDay] ? list.filter(function (r) { return r.date === selDay; }) : [];
+    if (!arr.length) {
+      $('selTitle').textContent = list.length ? '选一天看明细' : '本月还没有记录';
+      $('selSum').textContent = '';
+      $('recList').innerHTML = '<div class="empty">' + (list.length ? '点日历上的日期查看当天明细' : '本月还没有记录') + '</div>';
+      return;
+    }
+    var dsum = 0, dmiss = 0;
+    var buf = '';
+    arr.forEach(function (r) {
+      var w = recWage(r);
+      if (w) dsum += w.wage; else dmiss++;
+      buf += '<div class="it">' +
+        '<div class="who">' + r.p + '</div>' +
+        '<div class="mid"><div class="t">' + r.m + ' · ' + r.pr + '</div>' +
+        '<div class="n">完成 ' + num(r.qty) + ' · 损耗 ' + num(r.loss) +
+        (w ? ' · 单价 ' + w.price.toFixed(2) : ' · <span class="pill red">未配置</span>') + '</div></div>' +
+        '<div class="amt"' + (w ? '' : ' style="color:#C62828;font-size:11px"') + '>' +
+        (w ? money(w.wage) : '未配置') + '</div>' +
+        '<button class="del" data-id="' + r.id + '">✕</button></div>';
     });
-    box.innerHTML = h;
+    var sd = selDay.split('-');
+    $('selTitle').textContent = Number(sd[1]) + '月' + Number(sd[2]) + '日 · ' + arr.length + ' 笔';
+    $('selSum').textContent = money(dsum) + (dmiss ? ' · ' + dmiss + ' 笔未配置' : '');
+    $('recList').innerHTML = buf;
   }
+
+  $('calG').onclick = function (e) {
+    var c = e.target.closest ? e.target.closest('.cell.has') : null;
+    if (!c) return;
+    selDay = c.getAttribute('data-d');
+    renderRec();
+  };
 
   $('recList').onclick = function (e) {
     var b = e.target.closest ? e.target.closest('.del') : null;
-    if (!b) {
-      var dh = e.target.closest ? e.target.closest('.dh') : null;
-      if (dh) {
-        var day = dh.parentNode;
-        var dk = day.getAttribute('data-day');
-        if (openDays[dk]) delete openDays[dk]; else openDays[dk] = true;
-        day.classList.toggle('collapsed');
-      }
-      return;
-    }
+    if (!b) return;
     if (b.getAttribute('data-c') === '1') {
       var id = b.getAttribute('data-id');
       S.records = S.records.filter(function (r) { return r.id !== id; });
